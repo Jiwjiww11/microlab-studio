@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MicroLab Studio</title>
+<meta name="claude:search" content="MicroLab Studio is a virtual microbiology laboratory for practising the Gram stain on a 3D lab bench. You pick up an inoculating loop, make and heat-fix a bacterial smear, apply crystal violet, iodine, alcohol and safranin against timers, then focus a simulated microscope and write a scored lab report. Thai-language interface with an academic look in white and crystal-violet purple; similar to a lab simulator or virtual lab trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13111a);--ink:light-dark(#17141f,#ece8f4);--mut:light-dark(#5b5569,#aaa3ba);--line:light-dark(#e4e0eb,#2d2939);--pan:light-dark(#f6f4f9,#1c1926);--cv:light-dark(#4a2378,#c4a8f2);--onc:light-dark(#fff,#1a1030);--saf:light-dark(#c42a52,#ff7d9d);--ok:light-dark(#1d7650,#62d39d);--warn:light-dark(#9a5300,#ffb860);--deep:#2a1646;--scene:light-dark(#e8e5ee,#1b1825);--sh:0 6px 24px light-dark(rgba(30,20,50,.13),rgba(0,0,0,.5))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif Thai","IBM Plex Sans Thai",serif;line-height:1.25;margin:0 0 .45em;font-weight:700}
+h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:19px;font-family:"IBM Plex Sans Thai",sans-serif;font-weight:600}
+p{margin:0 0 1em}a{color:var(--cv)}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.btn.pri{background:var(--cv);border-color:var(--cv);color:var(--onc)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:15px}
+button,a,input,textarea,canvas{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.view{display:none}.view.on{display:block}
+.mut{color:var(--mut)}.small{font-size:14px}.scroll{overflow-x:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;height:58px;padding-inline:max(2vw,14px);background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px/1 "Noto Serif Thai",serif;color:var(--ink);text-decoration:none;flex:none}
+.top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.top nav::-webkit-scrollbar{display:none}
+.top nav a{flex:none;padding:8px 11px;border-radius:8px;color:var(--mut);text-decoration:none;font-size:15px;font-weight:500;white-space:nowrap}
+.top nav a.on{color:var(--cv);background:var(--pan)}
+@media(max-width:820px){.brand span{display:none}}
+</style>
+<header class="top">
+ <a class="brand" href="#home" aria-label="MicroLab Studio หน้าแรก"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.5" fill="#f4f0e6" stroke="#4a2378" stroke-width="2"/><g fill="#4a2378"><circle cx="11" cy="11" r="2.6"/><circle cx="15" cy="9.5" r="2.6"/><circle cx="13" cy="14.4" r="2.6"/></g><path d="M15 21l6-4" stroke="#d4416f" stroke-width="3.2" stroke-linecap="round"/></svg><span>MicroLab Studio</span></a>
+ <nav id="nav" aria-label="ส่วนต่าง ๆ">
+  <a href="#home">หน้าแรก</a><a href="#manual">Lab Manual</a><a href="#lab">Virtual Lab</a><a href="#microscope">Microscope</a><a href="#report">Lab Report</a><a href="#quiz">Quiz</a><a href="#progress">My Progress</a>
+ </nav>
+</header>
+<main>
+
+<section id="v-home" class="view on">
+<style>
+.hero{background:var(--deep);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.kick{color:#d9cdee;font-weight:500;margin-bottom:.6em}
+.hero h1{color:#fff}
+.lead{font-size:18px;color:#e6ddf3;max-width:36em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.hero .btn{border-color:rgba(255,255,255,.5);background:transparent;color:#fff}
+.hero .btn.pri{background:#fff;border-color:#fff;color:#2a1646}
+.field{margin:0}.field svg{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero .in{grid-template-columns:minmax(0,1fr)}.field{max-width:520px}}
+</style>
+<div class="hero band"><div class="in">
+ <div>
+  <p class="kick">Virtual Microbiology Laboratory</p>
+  <h1>ฝึกย้อมแกรมบนโต๊ะแล็บ <span style="white-space:nowrap">3 มิติ</span> ก่อนเข้าแล็บจริง</h1>
+  <p class="lead">หยิบลูป ทำ smear ย้อมสี 4 ขั้นพร้อมจับเวลา ส่องกล้อง แล้วเขียนรายงาน ทำผิดได้ ลองใหม่ได้ และเห็นว่าทำไมผลย้อมถึงออกมาแบบนั้น</p>
+  <div class="cta"><a class="btn pri" href="#lab">เริ่ม Experiment 9 · Gram stain</a><a class="btn" href="#manual">อ่านคู่มือก่อน</a></div>
+ </div>
+ <figure class="field" aria-label="ภาพจำลองกล้องจุลทรรศน์ของสไลด์ย้อมแกรม">
+  <svg viewBox="0 0 520 440">
+   <defs><clipPath id="fClip"><circle cx="300" cy="225" r="190"/></clipPath><radialGradient id="fVig" cx=".5" cy=".5" r=".5"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>
+   <circle cx="300" cy="225" r="196" fill="#120a20"/>
+   <circle cx="300" cy="225" r="190" fill="#f4f0e6"/>
+   <g clip-path="url(#fClip)"><g id="fRods" stroke="#d4416f" stroke-width="9" stroke-linecap="round"></g><g id="fCocci" fill="#4a2378"></g></g>
+   <circle cx="300" cy="225" r="190" fill="url(#fVig)"/>
+   <g font-family="IBM Plex Sans Thai,sans-serif" font-size="18">
+    <path d="M150 52 L214 118" stroke="#fff" stroke-width="1.5"/><circle cx="214" cy="118" r="4" fill="#fff"/>
+    <text x="4" y="24" fill="#fff" font-weight="600" font-style="italic">Staphylococcus aureus</text>
+    <text x="4" y="46" fill="#d9cdee">แกรมบวก · ติดสีม่วง</text>
+    <path d="M150 396 L226 344" stroke="#fff" stroke-width="1.5"/><circle cx="226" cy="344" r="4" fill="#fff"/>
+    <text x="4" y="412" fill="#fff" font-weight="600" font-style="italic">Escherichia coli</text>
+    <text x="4" y="434" fill="#d9cdee">แกรมลบ · ติดสีชมพู</text>
+   </g>
+  </svg>
+ </figure>
+</div></div>
+
+<style>
+.exps h2{margin-bottom:.2em}
+.exp{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:16px 4px;border-top:1px solid var(--line)}
+.exp:last-child{border-bottom:1px solid var(--line)}
+.exp .no{font:700 20px/1.2 "Noto Serif Thai",serif;color:var(--mut)}
+.exp h3{margin:0}.exp p{margin:0;color:var(--mut);font-size:15px}
+.exp.on{background:var(--pan);padding-inline:14px;border-radius:12px;border-top-color:transparent}
+.exp.on .no{color:var(--cv)}
+.exp .st{font-size:14px;color:var(--mut);white-space:nowrap}
+@media(max-width:600px){.exp{grid-template-columns:minmax(0,1fr)}.exp .st{white-space:normal}}
+</style>
+<div class="band exps"><div class="in">
+ <h2>ห้องทดลอง</h2>
+ <p class="mut">ชุดการทดลองการเตรียมสไลด์และการย้อมสีแบคทีเรีย Experiment 6–11</p>
+ <div id="expList"></div>
+</div></div>
+
+<style>
+.secs{background:var(--pan)}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:12px}
+.sgrid a{display:block;padding:18px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.sgrid b{display:block;font:700 21px/1.3 "Noto Serif Thai",serif;color:var(--cv)}
+.sgrid span{color:var(--mut);font-size:15px}
+@media(max-width:900px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}
+.figs div{padding:4px 0}
+.figs b{display:block;font:700 clamp(34px,5vw,52px)/1.1 "Noto Serif Thai",serif;color:var(--cv)}
+.figs span{color:var(--mut);font-size:15px}
+</style>
+<div class="band secs"><div class="in">
+ <h2>ส่วนต่าง ๆ ของ MicroLab</h2>
+ <div class="sgrid">
+  <a href="#manual"><b>Lab Manual</b><span>คู่มือ หลักการ น้ำยา และข้อผิดพลาดที่พบบ่อย</span></a>
+  <a href="#lab"><b>Virtual Lab</b><span>ลงมือทำการทดลองบนโต๊ะแล็บ 3 มิติ</span></a>
+  <a href="#microscope"><b>Microscope</b><span>ฝึกเปลี่ยนเลนส์ ปรับโฟกัส แสง และน้ำมัน</span></a>
+  <a href="#report"><b>Lab Report</b><span>บันทึกผล วาดภาพที่เห็น และส่งตรวจ</span></a>
+  <a href="#quiz"><b>Quiz &amp; Exam</b><span>แบบทดสอบก่อนเข้าแล็บ</span></a>
+  <a href="#progress"><b>My Progress</b><span>Lab XP เหรียญรางวัล และประวัติการฝึก</span></a>
+ </div>
+</div></div>
+
+<div class="band"><div class="in">
+ <h2>ความคืบหน้าของคุณ</h2>
+ <div class="figs"><div><b id="hXp">0</b><span>Lab XP</span></div><div><b id="hLv">1</b><span>เลเวล</span></div><div><b id="hBd">0</b><span>เหรียญรางวัล</span></div></div>
+ <p id="hLast" class="mut"></p>
+ <a class="btn" href="#progress">ดูรายละเอียด</a>
+</div></div>
+
+<style>.foot{background:var(--deep);color:#d9cdee;font-size:15px}.foot b{color:#fff;font-family:"Noto Serif Thai",serif}</style>
+<footer class="band foot"><div class="in"><b>MicroLab Studio</b> · Virtual Microbiology Laboratory<br>ห้องปฏิบัติการจำลองเพื่อการฝึกฝน ผลที่เห็นมาจากแบบจำลอง ไม่ใช่ผลวิเคราะห์เชื้อจริง</div></footer>
+</section>
+
+<section id="v-manual" class="view">
+<style>
+.man .in{max-width:1000px}
+.mgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-bottom:24px}
+@media(max-width:820px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+.strip{background:var(--pan);border-radius:14px;padding:16px 18px}
+.strip h3{margin-bottom:8px}
+.srow{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.srow.hd{border-top:0;color:var(--mut);font-size:14px}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-4px;margin-right:6px;border:1px solid rgba(0,0,0,.15)}
+.rlist{display:grid;gap:0;margin:8px 0 28px}
+.rl{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.rl .sw{width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+.rl b{font-weight:600}.rl p{margin:0;color:var(--mut);font-size:15px}.rl em{font-style:normal;font-weight:600;color:var(--cv);white-space:nowrap}
+@media(max-width:560px){.rl{grid-template-columns:42px minmax(0,1fr)}.rl em{grid-column:2}}
+.proc{padding-left:1.4em;margin:8px 0 28px}.proc li{padding:6px 0}.proc li span{display:block;color:var(--mut);font-size:15px}
+.errs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin:8px 0 28px;padding:0;list-style:none}
+.errs li{padding-top:10px;border-top:1px solid var(--line)}.errs b{display:block}.errs span{color:var(--mut);font-size:15px}
+@media(max-width:700px){.errs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band man"><div class="in">
+ <p class="mut">Lab Manual · Experiment 9</p>
+ <h1>Gram staining</h1>
+ <div class="mgrid">
+  <div>
+   <p>การย้อมแกรมเป็นการย้อมแยกประเภท (differential stain) ที่แบ่งแบคทีเรียเป็นสองกลุ่มตามโครงสร้างผนังเซลล์ ทุกเซลล์ติด crystal violet ก่อน แล้ว Gram's iodine จะจับกับสีเกิดเป็นสารเชิงซ้อน CV–I ขนาดใหญ่ภายในเซลล์</p>
+   <p>ขั้นล้างสีด้วย 95% ethyl alcohol คือจุดที่แยกสองกลุ่มออกจากกัน <b>Gram-positive</b> มีชั้น peptidoglycan หนา แอลกอฮอล์ทำให้ผนังหดตัวและกักสารเชิงซ้อนไว้ จึงยังเป็นสีม่วง ส่วน <b>Gram-negative</b> มี peptidoglycan บางและมีเยื่อหุ้มชั้นนอกที่แอลกอฮอล์ละลายได้ สีจึงหลุดออก แล้วติดสี safranin เป็นสีชมพูแดง</p>
+   <p>ขั้นที่ต้องระวังที่สุดคือการล้างสี ล้างนานไปแกรมบวกจะเห็นเป็นแกรมลบ ล้างสั้นไปแกรมลบจะเห็นเป็นแกรมบวก และต้องล้างน้ำให้ทั่วระหว่างทุกน้ำยา</p>
+   <p class="small mut">ขั้นตอนและเวลาตามคู่มือแล็บ Experiment 6 และ 9 ใช้เชื้อ E. coli, S. aureus และ B. cereus จาก nutrient agar slant อายุ 24 ชั่วโมง</p>
+  </div>
+  <div class="strip">
+   <h3>สีของเซลล์หลังแต่ละขั้น</h3>
+   <div class="srow hd"><span>หลังขั้น</span><span>Gram +</span><span>Gram −</span></div>
+   <div class="srow"><span>Crystal violet</span><span><i class="dot" style="background:#4a2378"></i>ม่วง</span><span><i class="dot" style="background:#4a2378"></i>ม่วง</span></div>
+   <div class="srow"><span>Gram's iodine</span><span><i class="dot" style="background:#2c1640"></i>ม่วงดำ</span><span><i class="dot" style="background:#2c1640"></i>ม่วงดำ</span></div>
+   <div class="srow"><span>95% alcohol</span><span><i class="dot" style="background:#3c1c5e"></i>ม่วง</span><span><i class="dot" style="background:#eeeae4"></i>ไม่มีสี</span></div>
+   <div class="srow"><span>Safranin</span><span><i class="dot" style="background:#3c1c5e"></i>ม่วง</span><span><i class="dot" style="background:#d4416f"></i>ชมพู</span></div>
+  </div>
+ </div>
+ <h2>Reagent library</h2>
+ <div class="rlist" id="reagList"></div>
+ <h2>ขั้นตอนการทดลอง</h2>
+ <ol class="proc" id="procList"></ol>
+ <h2>ข้อผิดพลาดที่พบบ่อย</h2>
+ <ul class="errs">
+  <li><b>Smear หนาเกินไป</b><span>เซลล์ซ้อนกัน แสงผ่านน้อย สีย้อมค้างหรือซึมไม่ทั่ว ทำให้แปลผลผิด smear ที่ดีต้องอ่านตัวหนังสือผ่านได้</span></li>
+  <li><b>ป้ายเชื้อจาก slant โดยไม่หยดน้ำ</b><span>เชื้อจากอาหารแข็งหนาแน่น ต้องกระจายในหยดน้ำ ไม่อย่างนั้นเซลล์จับเป็นก้อน</span></li>
+  <li><b>Heat fix ไม่พอ</b><span>เซลล์ไม่ยึดติดสไลด์ และถูกล้างหลุดระหว่างย้อมกับล้างน้ำหลายรอบ</span></li>
+  <li><b>Heat fix มากเกินไป</b><span>เซลล์เสียรูปจาก plasmolysis ของผนังเซลล์ เหลือเซลล์สมบูรณ์ให้ย้อมน้อย</span></li>
+  <li><b>Over-decolorize</b><span>สารเชิงซ้อน CV–I หลุดแม้ในแกรมบวก เซลล์จึงเห็นเป็นแกรมลบ</span></li>
+  <li><b>Under-decolorize</b><span>CV–I หลุดไม่หมด แกรมลบที่ติด safranin จะสีเข้ม อาจเข้าใจผิดว่าเป็นแกรมบวกสีม่วงอ่อน</span></li>
+  <li><b>ไม่ล้างน้ำระหว่างน้ำยา</b><span>น้ำยาส่วนเกินค้างบนสไลด์ ปนกับน้ำยาตัวถัดไป</span></li>
+  <li><b>ใช้เชื้ออายุมากกว่า 24 ชั่วโมง</b><span>แกรมบวกเก็บสีหลักได้น้อยลง บางเซลล์เป็นม่วง บางเซลล์เป็นชมพู (gram variable)</span></li>
+ </ul>
+ <a class="btn pri" href="#lab">เข้าห้องแล็บ</a>
+</div></div>
+</section>
+
+<section id="v-quiz" class="view">
+<style>
+.quiz .in{max-width:860px}
+.q{padding:18px 0;border-top:1px solid var(--line)}
+.q h3{font-size:18px}
+.qo{display:grid;gap:8px}
+.qo button{min-height:46px;text-align:left;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.qo button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg));font-weight:600}
+.qo button.no{border-color:var(--saf);background:color-mix(in srgb,var(--saf) 10%,var(--bg))}
+.qo button:disabled{cursor:default;color:var(--ink)}
+.qe{margin:10px 0 0;color:var(--mut);font-size:15px}
+.qres{margin-top:18px;padding:18px;border-radius:14px;background:var(--pan)}
+.qres b{font:700 40px/1.1 "Noto Serif Thai",serif;color:var(--cv)}
+</style>
+<div class="band quiz"><div class="in">
+ <p class="mut">Quiz &amp; Exam · Pre-lab</p>
+ <h1>แบบทดสอบก่อนเข้าแล็บ Gram stain</h1>
+ <p class="mut">7 ข้อ เลือกคำตอบแล้วดูเฉลยทันที ได้ 5 ข้อขึ้นไปรับเหรียญ "พร้อมเข้าแล็บ"</p>
+ <div id="qList"></div>
+ <div class="qres" id="qRes" hidden></div>
+</div></div>
+</section>
+
+<section id="v-progress" class="view">
+<style>
+.prog .in{max-width:1000px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:10px 0 30px}
+.bd{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border-radius:12px;background:var(--pan)}
+.bd svg{width:46px;height:46px}.bd b{display:block;font-weight:600}.bd span{font-size:14px;color:var(--mut)}
+.bd.off{opacity:.5}.bd.off svg circle{fill:var(--line)}
+table.hist{width:100%;border-collapse:collapse;margin:10px 0 24px}
+.hist th,.hist td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+.hist th{color:var(--mut);font-weight:500;font-size:14px}
+.cfm{display:none;gap:10px;align-items:center;flex-wrap:wrap}.cfm.on{display:flex}
+</style>
+<div class="band prog"><div class="in">
+ <p class="mut">My Progress</p>
+ <h1>คะแนนและความคืบหน้า</h1>
+ <div class="figs"><div><b id="pXp">0</b><span>Lab XP</span></div><div><b id="pLv">1</b><span id="pLvTxt">เลเวล</span></div><div><b id="pRuns">0</b><span>ครั้งที่ส่งรายงาน</span></div></div>
+ <h2>เหรียญรางวัล</h2>
+ <div class="bgrid" id="badges"></div>
+ <h2>ประวัติการทดลอง</h2>
+ <div id="histBox"></div>
+ <div class="row"><button class="btn" id="bReset">ล้างความคืบหน้าทั้งหมด</button>
+ <span class="cfm" id="cfm"><span>ลบ XP เหรียญ และประวัติทั้งหมด?</span><button class="btn" id="cfmNo">ยกเลิก</button><button class="btn pri" id="cfmYes">ลบเลย</button></span></div>
+ <p class="small mut" style="margin-top:12px">ความคืบหน้าบันทึกไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น</p>
+</div></div>
+</section>
+
+<section id="v-lab" class="view">
+<style>
+.lab{position:relative;height:calc(100dvh - 58px);min-height:420px;background:var(--scene);overflow:hidden;user-select:none;-webkit-user-select:none}
+#stage3d{position:absolute;inset:0;touch-action:none;cursor:grab}
+#stage3d.pt{cursor:pointer}
+#stage3d canvas{display:block;width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;padding:1px 8px;border-radius:6px;background:light-dark(rgba(255,255,255,.9),rgba(24,20,34,.86));color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.18);will-change:transform}
+.lb.tg{background:var(--cv);color:var(--onc)}
+#labels.off .lb:not(.tg){display:none}
+.panel{background:light-dark(rgba(255,255,255,.95),rgba(28,25,38,.95));border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.hud{position:absolute;z-index:5}
+.tl{top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;pointer-events:none}
+.tl>*{pointer-events:auto}
+.info{padding:6px 12px;font-size:14px;line-height:1.4}.info b{display:block;font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.tools .btn{background:light-dark(rgba(255,255,255,.95),rgba(28,25,38,.95));box-shadow:var(--sh)}
+.tools .btn[aria-pressed=true]{color:var(--cv);border-color:var(--cv)}
+.timer{margin-left:auto;padding:8px 12px;min-width:190px;text-align:right}
+.tname{font-size:14px;font-weight:600}
+.tbig{font:700 34px/1.1 "IBM Plex Sans Thai",sans-serif;font-variant-numeric:tabular-nums;color:var(--cv)}
+.tbig.over{color:var(--saf)}
+.tsub{font-size:13px;color:var(--mut)}
+.runoff{margin-top:6px;font-size:13px;color:var(--mut)}
+.runoff i{display:block;height:14px;border-radius:7px;margin-top:3px;border:1px solid var(--line);background:#eef2f4}
+.spd{display:inline-flex;margin-top:6px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.spd button{min-width:44px;min-height:36px;border:0;background:transparent;color:var(--ink);font:600 14px/1 inherit;cursor:pointer}
+.spd button.on{background:var(--cv);color:var(--onc)}
+.spd button:disabled{opacity:.4}
+.act{left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:min(560px,calc(100% - 20px))}
+.held{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;font-size:15px}
+.held[hidden],.hold[hidden],#bDone[hidden]{display:none}
+.hold{-webkit-touch-callout:none;min-height:64px;min-width:240px;padding:10px 24px;border-radius:32px;border:0;background:var(--cv);color:var(--onc);font:600 17px/1.2 inherit;box-shadow:var(--sh);cursor:pointer;touch-action:none}
+.hold.on{background:var(--saf);transform:scale(.97)}
+.toasts{position:absolute;z-index:8;left:50%;top:128px;transform:translateX(-50%);display:grid;gap:6px;width:min(440px,calc(100% - 20px));pointer-events:none}
+.toast{padding:10px 14px;border-radius:12px;font-size:15px;box-shadow:var(--sh);background:light-dark(#fff,#262233);border:1px solid var(--line);animation:tin .25s ease-out}
+.toast.warn{border-color:var(--warn);border-left-width:5px}
+.toast.hint{border-color:var(--cv);border-left-width:5px}
+@keyframes tin{from{opacity:0;transform:translateY(-6px)}}
+.ovl{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:light-dark(rgba(232,229,238,.72),rgba(10,8,16,.72));overflow-y:auto}
+.ovl[hidden]{display:none}
+.modal{width:min(560px,100%);padding:clamp(18px,3vw,28px);max-height:100%;overflow-y:auto}
+.modal h2{margin-bottom:.2em}
+fieldset{border:0;margin:14px 0 0;padding:0}
+legend{font-weight:600;margin-bottom:6px;padding:0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--cv);background:var(--pan)}
+.opt input{margin-top:5px;accent-color:var(--cv);width:18px;height:18px;flex:none}
+.opt b{display:block;font-weight:600}.opt small{display:block;font-size:14px;color:var(--mut);line-height:1.45}
+@media(max-width:760px){
+ .timer{min-width:0;padding:6px 10px}.tbig{font-size:26px}.info{display:none}.opt{padding:8px 10px}.modal h2{font-size:24px}
+ .act{bottom:14px}
+ .toasts{top:auto;bottom:96px}
+}
+</style>
+<div class="lab" id="lab">
+ <div id="stage3d" aria-label="โต๊ะทดลอง 3 มิติ แตะอุปกรณ์เพื่อหยิบ แล้วแตะสิ่งที่จะใช้ด้วย"></div>
+ <div id="labels"></div>
+ <div class="hud tl">
+  <div class="panel info"><b>Exp 9 · Gram stain</b><span id="specTxt" class="mut"></span></div>
+  <div class="tools">
+   <button class="btn sm" id="bView">ซูมโต๊ะย้อม</button>
+   <button class="btn sm" id="bFlame" aria-pressed="false">จุดตะเกียง</button>
+   <button class="btn sm" id="bLbl" aria-pressed="true">ป้ายชื่อ</button>
+   <button class="btn sm" id="bRestart">เริ่มใหม่</button>
+   <button class="btn sm" id="bHint" hidden>คำใบ้</button>
+  </div>
+  <div class="panel timer" id="timer">
+   <div class="tname" id="tName">ตัวจับเวลา</div>
+   <div class="tbig" id="tBig">0:00</div>
+   <div class="tsub" id="tSub">เวลาจำลอง</div>
+   <div class="tsub" id="tSl"></div>
+   <div class="runoff" id="runoff" hidden><span>สีน้ำยาที่ไหลออกจากสไลด์</span><i id="roBar"></i></div>
+   <div class="spd" id="spd" role="group" aria-label="ความเร็วเวลา"><button data-s="1" class="on">1×</button><button data-s="5">5×</button><button data-s="20">20×</button></div>
+  </div>
+ </div>
+ <div class="hud act">
+  <div class="panel held" id="held" hidden><span id="heldTxt"></span><button class="btn sm" id="bPut">วางคืน</button></div>
+  <button class="hold" id="bHold" hidden>กดค้างเพื่อหยด</button>
+  <button class="btn sm" id="bDone" hidden>เสร็จ วางขวดคืน</button>
+ </div>
+ <div class="toasts" id="toasts" aria-live="polite"></div>
+
+ <div class="ovl" id="startM">
+  <div class="panel modal">
+   <h2>Experiment 9 · Gram stain</h2>
+   <p class="mut">เชื้อเป็น agar slant อายุ 24 ชั่วโมง เลือกตัวอย่างและโหมด แล้วลงมือทำทุกขั้นเอง</p>
+   <fieldset><legend>ตัวอย่างเชื้อ</legend><div class="opts">
+    <label class="opt"><input type="radio" name="spec" value="mix" checked><span><b>S. aureus + E. coli</b><small>สไลด์ผสม เห็นทั้งสองแบบ</small></span></label>
+    <label class="opt"><input type="radio" name="spec" value="sa"><span><b>S. aureus</b><small>เชื้อเดียว แกรมบวก</small></span></label>
+    <label class="opt"><input type="radio" name="spec" value="ec"><span><b>E. coli</b><small>เชื้อเดียว แกรมลบ</small></span></label>
+    <label class="opt"><input type="radio" name="spec" value="bc"><span><b>B. cereus</b><small>เชื้อเดียว แกรมบวก</small></span></label>
+    <label class="opt"><input type="radio" name="spec" value="unk"><span><b>Unknown</b><small>ไม่บอกชื่อ ระบุผลเอง</small></span></label>
+   </div></fieldset>
+   <fieldset><legend>โหมด</legend><div class="opts">
+    <label class="opt"><input type="radio" name="mode" value="practice" checked><span><b>ฝึกซ้อม</b><small>ไม่มีคำใบ้อัตโนมัติ กดปุ่ม "คำใบ้" เมื่อต้องการ</small></span></label>
+    <label class="opt"><input type="radio" name="mode" value="exam"><span><b>สอบ</b><small>ไม่มีปุ่มคำใบ้ ตรวจทุกอย่างตอนท้าย</small></span></label>
+   </div></fieldset>
+   <p class="small mut" style="margin-top:14px">วิธีใช้: แตะอุปกรณ์เพื่อหยิบ แล้วแตะสิ่งที่จะใช้ด้วย · ลากเพื่อหมุนมุมมอง · ถ่างสองนิ้วหรือหมุนล้อเมาส์เพื่อซูม</p>
+   <div class="row"><button class="btn pri" id="bStart">เริ่มการทดลอง</button><a class="btn" href="#manual">อ่านคู่มือ</a></div>
+  </div>
+ </div>
+ <div class="ovl" id="cfmM" hidden>
+  <div class="panel modal"><h2>เริ่มการทดลองใหม่?</h2><p class="mut">สิ่งที่ทำไว้ในการทดลองนี้จะหายไป</p><div class="row"><button class="btn" id="cfmLNo">ทำต่อ</button><button class="btn pri" id="cfmLYes">เริ่มใหม่</button></div></div>
+ </div>
+ <div class="ovl" id="err3d" hidden>
+  <div class="panel modal"><h2>เปิดโต๊ะแล็บ 3 มิติไม่ได้</h2><p class="mut">เบราว์เซอร์โหลดตัวแสดงผล 3 มิติไม่สำเร็จ หรือไม่รองรับ WebGL ลองรีเฟรชหน้าหรือเปิดในเบราว์เซอร์อื่น ระหว่างนี้ยังอ่านคู่มือ ทำแบบทดสอบ และฝึกส่องกล้องด้วยสไลด์ตัวอย่างได้</p><div class="row"><a class="btn pri" href="#microscope">ฝึกส่องกล้อง</a><a class="btn" href="#manual">อ่านคู่มือ</a></div></div>
+ </div>
+</div>
+</section>
+
+<section id="v-microscope" class="view">
+<style>
+.scope{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.scope{grid-template-columns:minmax(0,1fr)}}
+.eye{width:100%;max-width:560px;margin-inline:auto}
+#mc{display:block;width:100%;aspect-ratio:1;border-radius:50%;background:#0b0810;touch-action:none;cursor:grab}
+.mag{text-align:center;margin:8px 0 0;color:var(--mut)}.mag b{color:var(--cv);font-size:20px}
+.ctl h1{font-size:clamp(28px,3.4vw,40px);margin-bottom:.1em}
+.grp{margin:16px 0}
+.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:46px;border:0;border-right:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px/1 inherit;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--cv);color:var(--onc)}
+input[type=range]{width:100%;height:36px;accent-color:var(--cv)}
+.fine{display:flex;gap:8px;align-items:center;margin-top:4px}.fine span{flex:1;font-size:15px;color:var(--mut)}
+.fine .btn{min-width:52px;font-size:20px}
+#oil.on{border-color:var(--cv);color:var(--cv)}
+.hint{min-height:3em;margin:14px 0;padding:10px 14px;border-radius:10px;background:var(--pan);font-size:15px}
+.caps{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 16px}
+.caps figure{margin:0;width:96px;text-align:center;font-size:13px;color:var(--mut)}
+.caps img{width:96px;height:96px;border-radius:50%;display:block;border:2px solid var(--line)}
+</style>
+<div class="band"><div class="in scope">
+ <div class="eye"><canvas id="mc" tabindex="0" aria-label="ภาพในกล้องจุลทรรศน์ ลากหรือใช้ปุ่มลูกศรเพื่อเลื่อนสไลด์"></canvas><p class="mag"><b id="magTxt">100×</b> <span id="fovTxt"></span></p></div>
+ <div class="ctl">
+  <p class="mut" style="margin:0">Microscope simulator</p>
+  <h1>กล้องจุลทรรศน์</h1>
+  <p id="slideName" class="mut"></p>
+  <div class="grp"><span class="lbl">เลนส์ใกล้วัตถุ (objective)</span><div class="seg" id="objs"><button data-o="4">4×</button><button data-o="10">10×</button><button data-o="40">40×</button><button data-o="100">100×</button></div></div>
+  <div class="grp"><label class="lbl" for="fc">ปุ่มปรับโฟกัสหยาบ (coarse)</label><input type="range" id="fc" min="0" max="100" step="0.1" value="20">
+   <div class="fine"><span>โฟกัสละเอียด (fine)</span><button class="btn sm" id="ffm" aria-label="หมุนโฟกัสละเอียดลง">−</button><button class="btn sm" id="ffp" aria-label="หมุนโฟกัสละเอียดขึ้น">+</button></div></div>
+  <div class="grp"><label class="lbl" for="lt">ความสว่างของแสง</label><input type="range" id="lt" min="0" max="100" value="55"></div>
+  <div class="row"><button class="btn" id="oil">หยด immersion oil</button><button class="btn" id="cap">ถ่ายภาพ (Capture)</button><button class="btn" id="sHintB" aria-pressed="false">คำใบ้</button></div>
+  <p id="shint" class="hint" aria-live="polite" hidden></p>
+  <div id="caps" class="caps"></div>
+  <a class="btn pri" href="#report" id="toRep">บันทึกผลการทดลอง</a>
+ </div>
+</div></div>
+</section>
+
+<section id="v-report" class="view">
+<style>
+.rep .in{max-width:1080px}
+.rgrid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,4vw,44px);margin:18px 0}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+#dc{display:block;width:100%;max-width:320px;aspect-ratio:1;border-radius:50%;background:#f4f0e6;border:2px solid var(--line);touch-action:none;cursor:crosshair}
+.pens{display:flex;gap:8px;margin:10px 0}
+.pens button{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px/1 inherit;cursor:pointer;padding:0 10px}
+.pens button.on{border-color:var(--cv)}
+.pens i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:22px;cursor:pointer;font-size:15px}
+.chips label:has(input:checked){border-color:var(--cv);background:var(--pan);color:var(--cv);font-weight:600}
+.chips input{accent-color:var(--cv);width:17px;height:17px}
+.rep fieldset{margin:0 0 16px}
+.entry{padding:12px 14px;border-radius:12px;background:var(--pan);margin-top:6px}
+.entry b{display:block;font-size:18px;color:var(--cv)}
+.rep label.tl2{display:block;font-weight:600;margin:16px 0 6px}
+.rep textarea{width:100%;font:16px/1.55 inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.rv{margin-top:8px}
+.rvh{background:var(--deep);color:#fff;border-radius:16px;padding:clamp(18px,3vw,28px);margin-bottom:22px}
+.rvh h2{color:#fff;margin-bottom:.1em}.rvh p{color:#e2d8f1;margin:0}
+.bars{display:grid;gap:12px;margin:8px 0 26px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:12px;align-items:center;font-size:15px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar i u{display:block;height:100%;background:var(--cv)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.bar{grid-template-columns:7.5em minmax(0,1fr) 2.6em}}
+table.tt{width:100%;border-collapse:collapse;margin:8px 0 24px}
+.tt th,.tt td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+.tt th{color:var(--mut);font-weight:500}
+.fb{list-style:none;padding:0;margin:8px 0 24px;display:grid;gap:10px}
+.fb li{padding:10px 14px;border-radius:10px;background:var(--pan);font-size:15px}
+.fb li.bad{box-shadow:inset 4px 0 var(--saf)}.fb li.good{box-shadow:inset 4px 0 var(--ok)}
+.copybox{width:100%;min-height:160px;margin-top:10px}
+</style>
+<div class="band rep"><div class="in">
+ <div id="repEmpty" hidden>
+  <p class="mut">Lab Report</p><h1>ยังไม่มีผลการทดลอง</h1>
+  <p class="mut">ทำ Experiment 9 ให้จบจนวางสไลด์บนกล้อง แล้วกลับมาบันทึกผลที่นี่</p>
+  <a class="btn pri" href="#lab">เริ่ม Experiment 9</a>
+ </div>
+ <form id="repForm" hidden novalidate>
+  <p class="mut" style="margin:0">Laboratory report · <span id="rMode"></span></p>
+  <h1>Experiment 9 — Gram stain</h1>
+  <p id="rSpec" class="mut"></p>
+  <div class="rgrid">
+   <div>
+    <h3>1. Observation</h3>
+    <p class="small mut" style="margin-bottom:8px">Drawing of microscopic field — วาดสิ่งที่เห็นในกล้อง</p>
+    <canvas id="dc" aria-label="พื้นที่วาดภาพที่เห็นในกล้อง"></canvas>
+    <div class="pens"><button type="button" data-c="#4a2378" class="on"><i style="background:#4a2378"></i>ม่วง</button><button type="button" data-c="#d4416f"><i style="background:#d4416f"></i>ชมพู</button><button type="button" id="dClr">ล้างภาพ</button></div>
+    <p class="small mut" style="margin:8px 0 0">ภาพจากกล้องที่ถ่ายไว้</p>
+    <div id="rCaps" class="caps"></div>
+   </div>
+   <div>
+    <h3>2. Record your results</h3>
+    <div id="rFields"></div>
+    <div class="entry"><span class="small mut">Your entry</span><b id="entry">ยังไม่ได้เลือก</b></div>
+   </div>
+  </div>
+  <label class="tl2" for="rInt">Interpretation</label><textarea id="rInt" rows="3" placeholder="เช่น เซลล์ติดสีม่วงเพราะผนังเซลล์มี peptidoglycan หนา..."></textarea>
+  <label class="tl2" for="rCon">Conclusion</label><textarea id="rCon" rows="2"></textarea>
+  <label class="tl2" for="rErr">Sources of experimental error</label><textarea id="rErr" rows="2"></textarea>
+  <div class="row" style="margin-top:18px"><button class="btn pri" type="submit" id="bSubmit">Submit for review</button></div>
+ </form>
+ <div id="review" class="rv" hidden></div>
+</div></div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, mix=(a,b,t)=>a+(b-a)*t;
+const sstep=(x,a,b)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
+const rnd=(a=0,b=1)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const DB={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const PK='microlab.progress.v1';
+let PROG=DB.get(PK,null);
+if(!PROG||typeof PROG!=='object')PROG={xp:0,badges:[],hist:[],quiz:0};
+PROG.badges=PROG.badges||[];PROG.hist=PROG.hist||[];PROG.xp=PROG.xp||0;PROG.quiz=PROG.quiz||0;
+const saveProg=()=>DB.set(PK,PROG);
+const lvl=()=>Math.floor(PROG.xp/250)+1;
+
+/* ---------- data ---------- */
+const ORG={
+ sa:{n:'Staphylococcus aureus',s:'S. aureus',g:'pos',t:'co',sh:'cocci',ar:['staphylo'],opt:[]},
+ ec:{n:'Escherichia coli',s:'E. coli',g:'neg',t:'ba',sh:'bacilli',ar:['single'],opt:['diplo']},
+ bc:{n:'Bacillus cereus',s:'B. cereus',g:'pos',t:'bl',sh:'bacilli',ar:['strepto'],opt:['single','diplo']}
+};
+const SPECS={mix:{lab:'S. aureus + E. coli',orgs:['sa','ec']},sa:{lab:'Staphylococcus aureus',orgs:['sa']},ec:{lab:'Escherichia coli',orgs:['ec']},bc:{lab:'Bacillus cereus',orgs:['bc']},unk:{lab:'Unknown specimen',orgs:null}};
+const REAG={
+ cv:{n:'Crystal violet',r:"สีย้อมหลัก (primary stain, Hucker's) ย้อมทุกเซลล์เป็นสีม่วง",col:'#4a2378',hex:0x4a2378,t:60,tt:'1 นาที'},
+ iod:{n:"Gram's iodine",r:'มอร์แดนต์ (mordant) และสารฆ่าเชื้อ จับกับ crystal violet เป็นสารเชิงซ้อน CV–I ที่ไม่ละลาย เซลล์เป็นสีม่วงดำ',col:'#7a4a12',hex:0x7a4a12,t:60,tt:'1 นาที'},
+ alc:{n:'95% Ethyl alcohol',r:'ตัวล้างสี (decolorizer) ดึงน้ำออกจากโปรตีนและละลายลิพิด สารเชิงซ้อน CV–I จึงหลุดจากแกรมลบ',col:'#e3ecef',hex:0xdfe9ee,t:10,tt:'หยดทีละหยดจนไหลเกือบใส'},
+ saf:{n:'Safranin',r:'สีย้อมทับ (counterstain) ย้อมเซลล์ที่ถูกล้างสีแล้วให้เป็นสีชมพู',col:'#c8143c',hex:0xc8143c,t:45,tt:'45 วินาที'}
+};
+const EXTRA=[['Tap water (ขวดน้ำ)','ล้างเบา ๆ ระหว่างแต่ละน้ำยา และหยดน้ำบนสไลด์ก่อนป้ายเชื้อจาก slant','#cfe6f2','หลังทุกน้ำยา'],['Immersion oil','หยดบนสไลด์เมื่อใช้เลนส์ 100× ลดการหักเหของแสง ภาพจึงคมชัด','#f3e2a6','ที่ 100×']];
+const STEPS=[
+ ['burner','จุดตะเกียง Bunsen','กดปุ่ม "จุดตะเกียง" หรือแตะที่ตะเกียง'],
+ ['drop','หยดน้ำ 1 หยดกลางสไลด์','เชื้อมาจาก agar slant จึงต้องมีหยดน้ำให้เซลล์กระจายตัว: ขวดน้ำ → สไลด์'],
+ ['ster','เผาลูปจนร้อนแดง แล้วรอให้เย็น','ลูป → เปลวไฟ รอให้ลูปเย็นก่อนแตะเชื้อ'],
+ ['smear','แตะเชื้อจาก slant เบา ๆ แล้วป้ายในหยดน้ำเป็นวง','ลูป → หลอดเชื้อ → สไลด์ ถ้าเป็นสไลด์ผสมให้ทำทีละเชื้อ และเผาลูปก่อนแตะแต่ละหลอด'],
+ ['ster2','เผาลูปอีกครั้งก่อนวางคืน','ลูป → เปลวไฟ แล้วกด "วางคืน"'],
+ ['dry','ปล่อยให้ smear แห้งในอากาศ','วางสไลด์ไว้เฉย ๆ ห้ามเป่าหรือโบก เร่งเวลาได้'],
+ ['fix','Heat fix: ผ่านเปลวไฟส่วนนอก 2–3 ครั้ง','สไลด์ → เปลวไฟ ทีละครั้ง'],
+ ['rack','วางสไลด์บน staining rack','สไลด์ → staining rack'],
+ ['cv','Crystal violet 1 นาที แล้วล้างน้ำเบา ๆ','ขวด crystal violet → สไลด์ ครบเวลาแล้วใช้ขวดน้ำล้าง'],
+ ['iod',"Gram's iodine 1 นาที แล้วล้างน้ำ",'ไอโอดีนจับกับ crystal violet เป็นสารเชิงซ้อน CV–I'],
+ ['alc','95% alcohol หยดทีละหยดจนไหลเกือบใส แล้วล้างน้ำ','หยุดเมื่อน้ำยาที่ไหลออกเหลือสีน้ำเงินจาง ๆ ระวังอย่าล้างสีนานเกิน'],
+ ['saf','Safranin 45 วินาที แล้วล้างน้ำ','สีย้อมทับ เซลล์ที่ถูกล้างสีจะเป็นสีชมพู'],
+ ['blot','ซับให้แห้งด้วย bibulous paper','กระดาษซับ → สไลด์ ซับเบา ๆ ไม่ถู'],
+ ['scope','วางสไลด์บนกล้อง ส่องด้วย oil immersion','สไลด์ → กล้องจุลทรรศน์ แล้วใช้เลนส์ 100× กับน้ำมัน']
+];
+const ERRS={
+ noFlameLoop:{c:'tech',p:15,m:'ไม่ได้เผาลูปฆ่าเชื้อก่อนแตะเชื้อ เสี่ยงปนเปื้อน'},
+ hotLoop:{c:'tech',p:10,m:'แตะเชื้อขณะลูปยังร้อน เชื้อตายและอาจกระเด็นเป็นละออง'},
+ dirtyLoop:{c:'tech',p:10,m:'วางลูปคืนโดยไม่ได้เผาฆ่าเชื้อหลังใช้งาน'},
+ thick:{c:'tech',p:15,m:'Smear หนาเกินไป แตะเชื้อมากเกินไปจนเซลล์ซ้อนกัน สีย้อมค้างและล้างสีไม่ทั่ว'},
+ noDrop:{c:'tech',p:10,m:'ป้ายเชื้อจาก slant โดยไม่มีหยดน้ำบนสไลด์ เซลล์จับตัวเป็นก้อน'},
+ reuseLoop:{c:'tech',p:10,m:'แตะหลอดเชื้อด้วยลูปที่ยังไม่ได้เผาฆ่าเชื้อ ต้องใช้ลูปที่เผาและเย็นแล้วทุกครั้ง'},
+ blotSmear:{c:'tech',p:10,m:'ซับ smear ก่อนย้อม เซลล์ติดกระดาษซับหลุดออกไป'},
+ wetFix:{c:'tech',p:15,m:'Heat fix ก่อน smear แห้งสนิท เซลล์แตกและเสียรูปร่าง'},
+ overHeat:{c:'tech',p:10,m:'ผ่านเปลวไฟมากเกินไป เซลล์เสียรูปจาก plasmolysis และผนังเซลล์เสียหาย'},
+ noFix:{c:'tech',p:20,m:'Heat fix ไม่พอ เซลล์ไม่ยึดติดสไลด์และหลุดออกระหว่างล้างน้ำ'},
+ overWash:{c:'tech',p:5,m:'ฉีดน้ำล้างนานเกินไปในครั้งเดียว'},
+ blotFlood:{c:'tech',p:5,m:'ซับสไลด์ทั้งที่น้ำยายังท่วมอยู่ ไม่ได้ล้างน้ำก่อน'},
+ wetScope:{c:'tech',p:5,m:'พยายามวางสไลด์ที่ยังเปียกบนกล้อง'},
+ noOil:{c:'tech',p:5,m:'ใช้เลนส์ 100× โดยไม่หยด immersion oil'},
+ noRinse:{c:'acc',p:10,m:'เติมน้ำยาตัวถัดไปโดยไม่ล้างน้ำก่อน (ต้องล้างระหว่างทุกน้ำยา)'},
+ order:{c:'acc',p:15,m:'ใช้ reagent ผิดลำดับ'},
+ noFixStain:{c:'acc',p:10,m:'เริ่มย้อมสีก่อน heat fix'},
+ skipcv:{c:'acc',p:20,m:'ข้ามขั้น crystal violet'},
+ skipiod:{c:'acc',p:20,m:"ข้ามขั้น Gram's iodine จึงไม่เกิดสารเชิงซ้อน CV–I"},
+ skipalc:{c:'acc',p:20,m:'ข้ามขั้นล้างสีด้วยแอลกอฮอล์'},
+ skipsaf:{c:'acc',p:20,m:'ข้ามขั้น safranin'},
+ skipblot:{c:'acc',p:5,m:'ไม่ได้ซับสไลด์ด้วย bibulous paper'}
+};
+const EXPS=[
+ {n:6,t:'Preparation of Bacterial Smears',d:'Smear จาก broth 1–2 ลูป หรือจาก slant ในหยดน้ำ ทำให้แห้งในอากาศ แล้ว heat fix 2–3 ครั้ง',st:'ฝึกได้ใน Exp 9'},
+ {n:7,t:'Simple Staining',d:'Carbol fuchsin 15–30 วิ, crystal violet 20–60 วิ, methylene blue 1–2 นาที ดูรูปร่างและการเรียงตัว',st:'กำลังพัฒนา'},
+ {n:8,t:'Negative Staining',d:'Nigrosin เป็นสีกรด เซลล์ไม่ติดสีบนพื้นหลังเข้ม ไม่ต้อง heat fix',st:'กำลังพัฒนา'},
+ {n:9,t:'Gram Staining',d:'Crystal violet → Gram\'s iodine → 95% alcohol → safranin แยก gram positive กับ gram negative',on:1},
+ {n:10,t:'Acid-Fast Staining',d:'แยกแบคทีเรีย acid-fast และ non-acid-fast',st:'กำลังพัฒนา'},
+ {n:11,t:'Spore & Capsule Stain',d:'Part A spore stain (Schaeffer-Fulton) · Part B capsule stain (Anthony)',st:'กำลังพัฒนา'}
+];
+const BADGES=[
+ ['first','ย้อมแกรมครั้งแรก','ส่งรายงาน Gram stain สำเร็จ','#4a2378'],
+ ['decol','มือล้างสีแม่น','ล้างสีด้วยแอลกอฮอล์ในช่วง 4–15 วินาที','#7a4a12'],
+ ['asep','ปลอดเชื้อ','ใช้ลูปถูกหลักปลอดเชื้อทุกขั้น','#1d7650'],
+ ['eye','ตาคมหน้ากล้อง','บันทึกผลจากกล้องถูกทุกช่อง','#0b4f8a'],
+ ['unk','ไขปริศนา Unknown','ระบุ Gram reaction และรูปร่างของเชื้อปริศนาถูก','#c42a52'],
+ ['perfect','ไร้ที่ติ','ได้ 90 ขึ้นไปทุกหมวดคะแนน','#9a5300'],
+ ['prelab','พร้อมเข้าแล็บ','ทำแบบทดสอบก่อนเข้าแล็บได้ 5 ข้อขึ้นไป','#5b5569']
+];
+const QUIZ=[
+ {q:"Gram's iodine ทำหน้าที่อะไรในการย้อมแกรม",o:['สีย้อมหลัก','มอร์แดนต์ ที่จับกับ crystal violet เป็นสารเชิงซ้อน','ตัวล้างสี','สีย้อมทับ'],a:1,e:'ไอโอดีนเป็นมอร์แดนต์ ทำให้เกิดสารเชิงซ้อน CV–I ขนาดใหญ่ที่ถูกกักไว้ในผนังเซลล์แกรมบวก'},
+ {q:'ขั้นใดเป็นขั้นวิกฤตที่ทำให้ผลผิดบ่อยที่สุด',o:['Heat fix','ล้างสีด้วยแอลกอฮอล์','ย้อม safranin','ซับให้แห้ง'],a:1,e:'การล้างสี (decolorization) นานหรือสั้นไปเพียงไม่กี่วินาทีก็ทำให้แปลผลผิดได้'},
+ {q:'หลังย้อมเสร็จ แบคทีเรียแกรมลบจะเห็นเป็นสีอะไร',o:['ม่วง','ชมพูแดง','น้ำตาล','ไม่มีสี'],a:1,e:'แกรมลบถูกล้างสีม่วงออกในขั้นแอลกอฮอล์ แล้วติดสี safranin เป็นสีชมพูแดง'},
+ {q:'ถ้าล้างสีด้วยแอลกอฮอล์นานเกินไป จะเกิดอะไรขึ้น',o:['แกรมลบกลายเป็นม่วง','แกรมบวกถูกดึงสีออกจนเห็นเป็นชมพู','เซลล์หลุดออกทั้งหมด','ไม่มีผลต่อการย้อม'],a:1,e:'การล้างสีมากเกินไปดึงสารเชิงซ้อน CV–I ออกจากแกรมบวก ทำให้อ่านผลเป็นแกรมลบผิด (false negative)'},
+ {q:'ทำไมแกรมบวกจึงเก็บสีม่วงไว้ได้',o:['มีเยื่อหุ้มชั้นนอกหนา','peptidoglycan หนา แอลกอฮอล์ทำให้ผนังหดตัวกักสารเชิงซ้อนไว้','ไม่มีผนังเซลล์','safranin ซึมเข้าเซลล์ไม่ได้'],a:1,e:'ผนังเซลล์แกรมบวกมี peptidoglycan หนาหลายชั้น เมื่อถูกแอลกอฮอล์จะขาดน้ำและหดตัว รูพรุนเล็กลงจึงกักสีไว้'},
+ {q:'Heat fix ทำเพื่ออะไร',o:['ให้สีติดเร็วขึ้น','ให้เซลล์ตายและยึดติดกับสไลด์','ทำให้เซลล์ใหญ่ขึ้น','ทำให้สไลด์ใสขึ้น'],a:1,e:'ความร้อนทำให้โปรตีนเซลล์เสียสภาพ เซลล์ตายและติดแน่นกับสไลด์ ไม่หลุดตอนล้างน้ำ'},
+ {q:'เมื่อส่องด้วยเลนส์ 100× ต้องใช้อะไรเพิ่ม',o:['น้ำกลั่น','Immersion oil','แอลกอฮอล์','ไม่ต้องใช้อะไร'],a:1,e:'น้ำมันมีดัชนีหักเหใกล้แก้ว ลดการหักเหของแสงระหว่างสไลด์กับเลนส์ ภาพจึงสว่างและคมชัด'}
+];
+
+/* ---------- toast + helpers ---------- */
+let curView='';
+function toast(msg,kind){
+ const box=$('#toasts');if(!box||curView!=='lab')return;
+ const d=document.createElement('div');d.className='toast '+(kind||'');d.textContent=msg;box.prepend(d);
+ while(box.children.length>(innerWidth<760?2:3))box.lastChild.remove();
+ setTimeout(()=>d.remove(),kind==='hint'?9000:3800);
+}
+const info=m=>toast(m,'');
+
+/* ---------- home ---------- */
+function drawField(){
+ const c=$('#fCocci'),r=$('#fRods');if(c.childElementCount)return;
+ let h='';
+ for(const [x,y,n] of [[214,118,13],[350,110,9],[260,230,11],[400,250,8],[170,200,7],[330,340,10],[420,170,5],[250,370,6]])
+  for(let i=0;i<n;i++){const a=i*2.4,rr=Math.sqrt(i)*9.6;h+=`<circle cx="${(x+Math.cos(a)*rr).toFixed(1)}" cy="${(y+Math.sin(a)*rr).toFixed(1)}" r="7.3"/>`}
+ c.innerHTML=h;h='';
+ for(const [x,y,a] of [[226,344,.5],[300,170,1.2],[380,320,-.6],[200,290,2.1],[310,280,.2],[440,220,1.6],[270,80,-.3],[160,140,.9],[370,400,2.6],[420,120,.4],[250,300,-1.1],[340,200,2.3],[180,360,1.4],[460,300,-.2]]){
+  const dx=Math.cos(a)*13,dy=Math.sin(a)*13;h+=`<line x1="${(x-dx).toFixed(1)}" y1="${(y-dy).toFixed(1)}" x2="${(x+dx).toFixed(1)}" y2="${(y+dy).toFixed(1)}"/>`}
+ r.innerHTML=h;
+}
+function renderHome(){
+ drawField();
+ $('#expList').innerHTML=EXPS.map(e=>`<div class="exp${e.on?' on':''}"><span class="no">Exp ${e.n}</span><div><h3>${e.t}</h3><p>${e.d}</p></div>${e.on?'<a class="btn pri" href="#lab">เข้าห้องแล็บ</a>':`<span class="st">${e.st}</span>`}</div>`).join('');
+ $('#hXp').textContent=PROG.xp;$('#hLv').textContent=lvl();$('#hBd').textContent=PROG.badges.length+'/'+BADGES.length;
+ const h=PROG.hist[0];
+ $('#hLast').textContent=h?`ล่าสุด: ${h.d} · ${h.spec} · ${h.xp} XP`:'ยังไม่มีประวัติการทดลอง เริ่มจาก Experiment 9 ได้เลย';
+}
+function renderManual(){
+ if($('#reagList').childElementCount)return;
+ $('#reagList').innerHTML=Object.values(REAG).map(r=>`<div class="rl"><i class="sw" style="background:${r.col}"></i><div><b>${esc(r.n)}</b><p>${r.r}</p></div><em>${r.tt}</em></div>`).join('')+EXTRA.map(r=>`<div class="rl"><i class="sw" style="background:${r[2]}"></i><div><b>${r[0]}</b><p>${r[1]}</p></div><em>${r[3]}</em></div>`).join('');
+ $('#procList').innerHTML=STEPS.map(s=>`<li>${esc(s[1])}<span>${esc(s[2])}</span></li>`).join('');
+}
+
+/* ---------- quiz ---------- */
+let QA={};
+function renderQuiz(){
+ QA={};
+ $('#qList').innerHTML=QUIZ.map((q,i)=>`<div class="q"><h3>${i+1}. ${esc(q.q)}</h3><div class="qo">${q.o.map((o,j)=>`<button type="button" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}</div><p class="qe" id="qe${i}" hidden></p></div>`).join('');
+ $('#qRes').hidden=true;
+}
+$('#qList').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-q]');if(!b)return;
+ const i=+b.dataset.q,j=+b.dataset.o;if(i in QA)return;
+ QA[i]=j;const q=QUIZ[i];
+ $$(`button[data-q="${i}"]`).forEach(x=>{x.disabled=true;const k=+x.dataset.o;if(k===q.a)x.classList.add('ok');else if(k===j)x.classList.add('no')});
+ const p=$('#qe'+i);p.textContent=(j===q.a?'ถูกต้อง · ':'ยังไม่ใช่ · ')+q.e;p.hidden=false;
+ if(Object.keys(QA).length===QUIZ.length){
+  const sc=QUIZ.reduce((a,q,k)=>a+(QA[k]===q.a?1:0),0);
+  const gain=Math.max(0,sc-PROG.quiz)*10;PROG.quiz=Math.max(PROG.quiz,sc);PROG.xp+=gain;
+  let nb='';if(sc>=5&&!PROG.badges.includes('prelab')){PROG.badges.push('prelab');nb=' · ได้เหรียญ "พร้อมเข้าแล็บ"'}
+  saveProg();
+  const r=$('#qRes');r.hidden=false;
+  r.innerHTML=`<b>${sc}/${QUIZ.length}</b><p style="margin:6px 0 12px">${gain?`+${gain} XP`:'คะแนนสูงสุดเดิมของคุณคือ '+PROG.quiz+' ข้อ'}${nb}</p><div class="row"><button class="btn" type="button" id="qAgain">ทำใหม่</button><a class="btn pri" href="#lab">เข้าห้องแล็บ</a></div>`;
+  $('#qAgain').onclick=()=>{renderQuiz();window.scrollTo(0,0)};
+ }
+});
+
+/* ---------- progress ---------- */
+const medal=c=>`<svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="${c}"/><circle cx="23" cy="23" r="15" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><path d="M15 24l5 5 11-12" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function renderProgress(){
+ $('#pXp').textContent=PROG.xp;$('#pLv').textContent=lvl();
+ $('#pLvTxt').textContent=`เลเวล · อีก ${250-PROG.xp%250} XP ถึงเลเวลถัดไป`;
+ $('#pRuns').textContent=PROG.hist.length;
+ $('#badges').innerHTML=BADGES.map(b=>`<div class="bd${PROG.badges.includes(b[0])?'':' off'}">${medal(b[3])}<div><b>${b[1]}</b><span>${b[2]}</span></div></div>`).join('');
+ $('#histBox').innerHTML=PROG.hist.length?`<table class="hist stack"><thead><tr><th>วันที่</th><th>ตัวอย่าง</th><th>ลำดับ</th><th>เวลา</th><th>เทคนิค</th><th>การสังเกต</th><th>XP</th></tr></thead><tbody>${PROG.hist.slice(0,30).map(h=>`<tr><td>${esc(h.d)}</td><td>${esc(h.spec)}</td><td>${+h.acc}</td><td>${+h.time}</td><td>${+h.tech}</td><td>${+h.obs}</td><td>${+h.xp}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">ยังไม่มีประวัติ ส่งรายงานครั้งแรกแล้วจะแสดงที่นี่</p>';
+}
+$('#bReset').onclick=()=>$('#cfm').classList.add('on');
+$('#cfmNo').onclick=()=>$('#cfm').classList.remove('on');
+$('#cfmYes').onclick=()=>{PROG={xp:0,badges:[],hist:[],quiz:0};saveProg();$('#cfm').classList.remove('on');renderProgress()};
+
+/* ---------- simulation ---------- */
+const PATCH=240;
+let S=null;
+function addC(sl,o,x,y,a,clump){
+ const O=ORG[o];
+ sl.cells.push({o,g:O.g,t:O.t,x:((x%PATCH)+PATCH)%PATCH,y:((y%PATCH)+PATCH)%PATCH,a,k:clump?rnd(.1,.25):rnd(.8,1.25),cl:!!clump,cv:0,cx:0,saf:0,fx:0,d:0,j:rnd(.85,1.15),lost:false});
+}
+function genCells(sl,orgs,o){
+ o=o||{};const per=o.n||1000;
+ for(const g of orgs){let n=0;const per2=o.clumpy?per*.5:per;
+  while(n<per2){const x=rnd(0,PATCH),y=rnd(0,PATCH);
+   if(g==='sa'){const m=Math.floor(rnd(3,13));for(let i=0;i<m;i++){const a=i*2.4+rnd(-.3,.3),r=Math.sqrt(i)*.95;addC(sl,g,x+Math.cos(a)*r,y+Math.sin(a)*r,0)}n+=m}
+   else if(g==='ec'){const a=rnd(0,Math.PI);addC(sl,g,x,y,a);n++;if(Math.random()<.3){addC(sl,g,x+Math.cos(a)*2.15,y+Math.sin(a)*2.15,a+rnd(-.15,.15));n++}}
+   else if(g==='bc'){const m=Math.floor(rnd(2,7));let a=rnd(0,Math.PI),cx=x,cy=y;for(let i=0;i<m;i++){addC(sl,g,cx,cy,a);cx+=Math.cos(a)*3.15;cy+=Math.sin(a)*3.15;a+=rnd(-.25,.25)}n+=m}
+   else{addC(sl,g,x,y,rnd(0,Math.PI));n++}
+  }
+  if(o.thick||o.clumpy)for(let k=0;k<(o.clumpy?9:6);k++){const x=rnd(0,PATCH),y=rnd(0,PATCH),m=Math.floor(rnd(30,70));for(let i=0;i<m;i++){const a=rnd(0,6.283),r=Math.sqrt(Math.random())*rnd(3,7);addC(sl,g,x+Math.cos(a)*r,y+Math.sin(a)*r,rnd(0,3.14),true)}}
+ }
+}
+function blots(){const b=[];for(let i=0;i<70;i++){const a=rnd(0,6.283),r=Math.sqrt(Math.random());b.push({x:Math.cos(a)*r*5600,y:Math.sin(a)*r*2700,r:rnd(80,420),a:rnd(.25,1)})}return b}
+function demoSlide(){
+ const sl={cells:[],smear:2,blot:blots(),demo:true,orgs:['sa','ec'],name:'สไลด์ตัวอย่าง: S. aureus + E. coli (ย้อมแกรมสมบูรณ์)'};
+ genCells(sl,['sa','ec']);
+ for(const c of sl.cells){c.fx=2;c.saf=1;if(c.g==='pos'){c.cv=1;c.cx=.95}else{c.cv=.03}}
+ return sl;
+}
+function newSim(spec,mode){
+ const orgs=spec==='unk'?[pick(['sa','ec','bc'])]:SPECS[spec].orgs;
+ S={id:Date.now(),spec,orgs,mode,t:0,speed:1,flame:false,held:null,busy:false,holding:null,hm:null,washT:0,
+  loop:{temp:0,ever:false,load:null,dirty:false},hints:0,
+  slide:{rest:'bench',smear:0,tr:{},drop:false,wet:0,passes:0,flood:null,fAge:0,seq:[],contacts:[],cells:[],excess:0,runoff:0,blot:blots(),blotted:false,orgs},
+  err:{},done:{},once:{},caps:[],finished:false,review:null,draw:null,ans:null,lastAct:performance.now(),idleHinted:false};
+}
+function flagErr(code,extra){
+ if(!S||S.err[code])return;S.err[code]=1;
+}
+const once=k=>S.once[k]?false:(S.once[k]=1,true);
+function endFlood(by){
+ const sl=S.slide;if(!sl.flood)return;
+ sl.contacts.push({r:sl.flood,d:sl.fAge});
+ if(by==='water')S.done[sl.flood]=1;
+ sl.flood=null;sl.fAge=0;
+}
+function startFlood(r){
+ const sl=S.slide;
+ if(sl.flood===r)return;
+ if(sl.flood){endFlood('reagent');flagErr('noRinse')}
+ const ord=['cv','iod','alc','saf'],nx=ord.find(x=>!sl.seq.includes(x));
+ if(!sl.seq.includes(r)&&r!==nx)flagErr('order');
+ if(!sl.passes)flagErr('noFixStain');
+ sl.flood=r;sl.fAge=0;sl.wet=1;sl.blotted=false;if(!sl.seq.includes(r))sl.seq.push(r);
+ if(r==='cv')sl.excess=.7;
+ if(r==='alc')setSpeed(1);
+}
+function stainTick(dts){
+ const sl=S.slide,r=sl.flood,a=1-Math.exp(-dts/22);let rem=0,n=0;
+ for(const c of sl.cells){if(c.lost)continue;n++;
+  if(r==='cv')c.cv+=(1-c.cv)*a;
+  else if(r==='iod')c.cx+=(c.cv-c.cx)*a;
+  else if(r==='saf')c.saf+=(1-c.saf)*a*1.15;
+  else if(r==='alc'){
+   const e=Math.exp(-dts/2.5*c.k),b=c.cv;
+   if(c.g==='neg'){c.cv*=e;c.cx=Math.min(c.cx,c.cv)}
+   else{const free=(c.cv-c.cx)*e;c.cx*=Math.exp(-dts*c.k*sstep(sl.fAge,12,20)/8);c.cv=free+c.cx}
+   c.saf*=Math.exp(-dts/2.5*c.k*.3);rem+=b-c.cv;
+  }
+ }
+ if(r==='alc'){const ex=sl.excess;sl.excess*=Math.exp(-dts/1.8);sl.runoff=clamp(((n?rem/n:0)+(ex-sl.excess))/Math.max(dts,1e-4)*2.4)}
+}
+function washTick(dts){
+ const sl=S.slide;
+ if(sl.flood)endFlood('water');
+ sl.wet=1;sl.blotted=false;S.washT+=dts;sl.excess*=Math.exp(-dts/1.5);
+ let lost=0;
+ for(const c of sl.cells){if(c.lost)continue;const p=c.fx<1?.55:c.fx<2?.06:0;if(p&&Math.random()<p*dts){c.lost=true;lost++}}
+ if(lost&&sl.cells.filter(c=>c.lost).length>sl.cells.length*.25)flagErr('noFix');
+ if(S.washT>9)flagErr('overWash');
+}
+function simTick(dts){
+ S.t+=dts;const sl=S.slide,L=S.loop;
+ L.temp=Math.max(0,L.temp-dts/9);
+ if(sl.flood){sl.fAge+=dts;stainTick(dts)}
+ else if(sl.wet>0&&!(S.holding==='water'))sl.wet=Math.max(0,sl.wet-dts/(sl.seq.length?110:35));
+ if(sl.flood!=='alc')sl.runoff=Math.max(0,sl.runoff-dts*2);
+ if(sl.smear&&sl.wet===0&&!sl.passes)S.done.dry=1;
+ if(sl.drop&&sl.wet===0)sl.drop=false;
+}
+function setSpeed(v){if(!S)return;S.speed=v;$$('#spd button').forEach(b=>b.classList.toggle('on',+b.dataset.s===v))}
+function curStep(){return STEPS.findIndex(s=>!S.done[s[0]])}
+function finalize(){
+ const sl=S.slide;
+ for(const r of ['cv','iod','alc','saf'])if(!sl.seq.includes(r))S.err['skip'+r]=1;
+ if(!S.done.blot)S.err.skipblot=1;
+ S.finished=true;
+}
+function appearance(sl,orgs){
+ return orgs.map(o=>{
+  const cs=sl.cells.filter(c=>c.o===o&&!c.lost&&!c.cl);
+  if(!cs.length)return{o,col:'none',P:0,S:0,n:0};
+  let P=0,Sf=0;for(const c of cs){P+=c.cv;Sf+=c.saf}P/=cs.length;Sf/=cs.length;
+  const Pe=clamp(P*1.15);
+  const col=Pe>.5?'purple':Pe<.22?(Sf>.3?'pink':'clear'):'mixed';
+  return{o,col,P,S:Sf,n:cs.length};
+ });
+}
+const CVc=[74,35,140],SAc=[221,72,122],UNc=[178,172,186];
+function cellCol(c){
+ const P=clamp(c.cv*1.15),Sx=clamp(c.saf),o=[0,0,0,0];
+ for(let i=0;i<3;i++)o[i]=mix(mix(UNc[i],SAc[i],Sx),CVc[i],P);
+ o[3]=.28+.67*Math.max(P,Sx);return o;
+}
+
+/* ---------- 3D lab ---------- */
+const L3={ok:false,O:{},labels:[],tw:[],parts:[],C:{th:0,ph:.86,r:20,tx:0,ty:.5,tz:.3},CT:null,view:'all',hover:null,fitAsp:0};
+const HOME={};
+const NAME={loop:'ลูปเขี่ยเชื้อ',slide:'สไลด์',cv:'Crystal violet',iod:"Gram's iodine",alc:'95% alcohol',saf:'Safranin',water:'ขวดน้ำ',paper:'Bibulous paper',burner:'ตะเกียง Bunsen',tube:'หลอดเชื้อ',tube2:'หลอดเชื้อ E. coli',rack:'Staining rack',scope:'กล้องจุลทรรศน์'};
+const HINT_IDS={burner:['burner'],drop:['water','slide'],ster:['loop','burner'],smear:['loop','tube','tube2','slide'],ster2:['loop','burner'],dry:['slide'],fix:['slide','burner'],rack:['slide','rack'],cv:['cv','water'],iod:['iod','water'],alc:['alc','water'],saf:['saf','water'],blot:['paper','slide'],scope:['slide','scope']};
+const PICK=['loop','slide','cv','iod','alc','saf','water','paper'];
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function targetsFor(h){
+ if(h==='loop')return['burner','tube',...(S.orgs.length>1?['tube2']:[]),'slide'];
+ if(h==='slide')return['burner','rack','scope'].filter(x=>x!==S.slide.rest);
+ if(PICK.includes(h))return['slide'];
+ return[];
+}
+function init3D(){
+ if(L3.ok)return true;
+ if(!window.THREE)return false;
+ try{build3D();L3.ok=true;return true}catch(e){console.error(e);return false}
+}
+function build3D(){
+ const T=THREE,wrap=$('#stage3d');
+ const R=new T.WebGLRenderer({antialias:true});
+ R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+ wrap.appendChild(R.domElement);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.1,300);
+ Object.assign(L3,{R,sc,cam,ray:new T.Raycaster(),ptr:new T.Vector2(),v3:new T.Vector3(),HL:new T.Color(0x7a52d0)});
+ const dk=isDark();
+ sc.background=new T.Color(dk?0x1b1825:0xe8e5ee);
+ sc.add(new T.HemisphereLight(0xffffff,0x7d778a,dk?.62:.78));
+ const dl=new T.DirectionalLight(0xffffff,dk?.75:.85);dl.position.set(-6,14,8);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);
+ Object.assign(dl.shadow.camera,{left:-10,right:10,top:8,bottom:-8,near:1,far:40});dl.shadow.camera.updateProjectionMatrix();dl.shadow.bias=-.0008;sc.add(dl);
+ const fl2=new T.DirectionalLight(0xdcd4ff,.25);fl2.position.set(8,6,10);sc.add(fl2);
+ const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.05},o||{}));
+ const G=(c,op)=>M(c,{transparent:true,opacity:op,roughness:.08,metalness:.1});
+ const mk=(geo,mat,p,par,ns)=>{const m=new T.Mesh(geo,mat);if(p)m.position.set(p[0],p[1],p[2]);m.castShadow=!ns&&!mat.transparent;m.receiveShadow=true;par.add(m);return m};
+ const box=(w,h,d)=>new T.BoxGeometry(w,h,d),cyl=(a,b,h,s)=>new T.CylinderGeometry(a,b,h,s||28);
+ const grp=(id,x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);g.userData.id=id;sc.add(g);L3.O[id]=g;return g};
+ const tip=(g,x,y,z)=>{const t=new T.Object3D();t.position.set(x,y,z);g.add(t);g.userData.tip=t};
+ // bench, wall, shelf
+ const bench=new T.Group();sc.add(bench);
+ mk(box(16,.5,7.6),M(dk?0x2b2932:0x3a3842,{roughness:.85}),[0,-.25,0],bench);
+ mk(box(16,.06,.08),M(dk?0x45414f:0x55525e),[0,-.02,3.78],bench);
+ mk(box(16,5,.3),M(dk?0x24212e:0xdcd8e4,{roughness:.95}),[0,2.25,-3.95],bench);
+ mk(box(7,.12,.7),M(dk?0x3a3645:0xf4f2f7),[-3.6,3.7,-3.45],bench);
+ [[-6,0x6b8fb3,.9],[-5.2,0xb38b5d,1.1],[-4.5,0xd9e2e8,.8],[-2.4,0x9b7bc4,1],[-1.6,0xdfe6ea,.7]].forEach(([x,c,h])=>mk(cyl(.28,.28,h),G(c,.7),[x,3.76+h/2,-3.45],bench));
+ // microscope
+ {const g=grp('scope',-5.3,0,-1.1);g.rotation.y=.35;
+  const bd=M(0xece8df,{roughness:.45}),dkm=M(0x2a2930,{roughness:.5}),mt=M(0xa4abb4,{metalness:.65,roughness:.3});
+  mk(box(2,.32,2.4),bd,[0,.16,.15],g);
+  mk(box(.6,3.1,.7),bd,[0,1.85,-.8],g);
+  mk(box(.62,.55,1.7),bd,[0,3.45,-.2],g);
+  mk(box(.75,.5,.9),bd,[0,3.95,-.35],g);
+  for(const x of[-.17,.17]){const e=mk(cyl(.12,.12,1),dkm,[x,4.45,-.15],g);e.rotation.x=.55}
+  mk(cyl(.4,.34,.26),mt,[0,3.05,.45],g);
+  [[0,.18],[.17,-.1],[-.17,-.1]].forEach(([x,z],i)=>mk(cyl(.07,.09,.4+i*.08),mt,[x,2.74-i*.04,.45+z],g));
+  mk(box(1.6,.12,1.35),dkm,[0,1.9,.4],g);
+  mk(box(.5,.04,.12),mt,[-.38,1.98,.2],g);mk(box(.5,.04,.12),mt,[.38,1.98,.2],g);
+  mk(cyl(.22,.22,.4),dkm,[0,1.62,.4],g);
+  mk(cyl(.26,.26,.08),M(0xfff4d6,{emissive:0xffeec0,emissiveIntensity:.7}),[0,.36,.4],g);
+  for(const s of[-1,1]){const k=mk(cyl(.34,.34,.18),dkm,[s*.4,1.3,-.8],g);k.rotation.z=Math.PI/2;const f=mk(cyl(.2,.2,.14),mt,[s*.56,1.3,-.8],g);f.rotation.z=Math.PI/2}
+  g.userData.stage=new T.Vector3(0,1.98,.4);}
+ // staining tray + rack
+ {const g=grp('rack',0,0,.7);
+  mk(box(3.4,.2,1.7),M(0xf2f1f5,{roughness:.4}),[0,.1,0],g);
+  mk(box(3.15,.03,1.45),M(0xe2dde9,{roughness:.5}),[0,.205,0],g);
+  for(const z of[-.3,.3]){const r=mk(cyl(.05,.05,3),M(0xc9d3d9,{roughness:.25,metalness:.3}),[0,.37,z],g);r.rotation.z=Math.PI/2;
+   for(const x of[-1.45,1.45])mk(box(.1,.17,.1),M(0xd5d2dc),[x,.29,z],g)}}
+ L3.RACKP=new T.Vector3(0,.44,.7);
+ // slide
+ {const g=grp('slide',-2.4,.02,2.35);
+  mk(box(1.52,.04,.5),G(0xd6edf4,.55),null,g,true);
+  mk(box(.34,.042,.5),M(0xf8f8f6,{roughness:.9}),[-.59,.001,0],g);
+  const sm=mk(cyl(.17,.17,.006,32),M(0xe9dfc4,{transparent:true,opacity:0,roughness:.7}),[.16,.024,0],g,true);sm.scale.set(2.1,1,1);
+  const pl=mk(cyl(.2,.2,.03,32),M(0x4a2378,{transparent:true,opacity:0,roughness:.12}),[.16,.04,0],g,true);pl.scale.set(2.3,1,1.05);
+  L3.smear=sm;L3.pool=pl;}
+ // reagent bottles
+ const bottle=(id,x,z,liq,glass,clear)=>{const g=grp(id,x,0,z);
+  mk(cyl(.42,.42,1.25),G(glass,.42),[0,.625,0],g,true);
+  mk(cyl(.37,.37,.85),clear?M(liq,{transparent:true,opacity:.3,roughness:.1}):M(liq,{roughness:.3}),[0,.45,0],g,true);
+  mk(cyl(.2,.42,.22),G(glass,.5),[0,1.36,0],g,true);
+  mk(cyl(.21,.21,.34),M(0x1d1c22,{roughness:.6}),[0,1.64,0],g);
+  mk(new T.SphereGeometry(.19,20,14),M(0x1d1c22,{roughness:.8}),[0,1.88,0],g);
+  tip(g,0,2.05,0)};
+ bottle('cv',-1.95,-1.95,0x4a2378,0xdfe8ee);
+ bottle('iod',-.65,-1.95,0x6b3a10,0xa8682c);
+ bottle('alc',.65,-1.95,0xdfe9ee,0xdfe8ee,true);
+ bottle('saf',1.95,-1.95,0xc8143c,0xdfe8ee);
+ // wash bottle
+ {const g=grp('water',3.5,0,-1.4);
+  mk(cyl(.5,.56,1.7),G(0xf1f7fb,.82),[0,.85,0],g,true);
+  mk(cyl(.44,.48,1.1),M(0xd7ecf6,{transparent:true,opacity:.35}),[0,.56,0],g,true);
+  mk(cyl(.27,.27,.24),M(0x2e78d6),[0,1.82,0],g);
+  mk(cyl(.035,.035,.6),M(0xeef4f8),[0,2.2,0],g);
+  const n=mk(cyl(.03,.03,.45),M(0xeef4f8),[-.17,2.55,0],g);n.rotation.z=1.0;
+  tip(g,-.36,2.68,0);}
+ // bunsen burner
+ {const g=grp('burner',3.2,0,1.5);
+  mk(cyl(.55,.66,.14),M(0x2b2a30),[0,.07,0],g);
+  mk(cyl(.13,.13,1.4),M(0xa9b0b8,{metalness:.7,roughness:.3}),[0,.84,0],g);
+  mk(cyl(.17,.17,.22),M(0x8d949c,{metalness:.7,roughness:.35}),[0,.38,0],g);
+  const hs=mk(new T.TorusGeometry(.5,.06,8,20,Math.PI),M(0xd9632f),[.55,.12,0],g);hs.rotation.x=Math.PI/2;
+  const f=new T.Group();f.position.set(0,1.54,0);g.add(f);
+  const fo=new T.Mesh(new T.ConeGeometry(.17,1,20,1,true),new T.MeshBasicMaterial({color:0x5b8cff,transparent:true,opacity:.42,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));fo.position.y=.5;f.add(fo);
+  const fi=new T.Mesh(new T.ConeGeometry(.09,.45,16),new T.MeshBasicMaterial({color:0xaee0ff,transparent:true,opacity:.75,blending:T.AdditiveBlending,depthWrite:false}));fi.position.y=.225;f.add(fi);
+  f.visible=false;L3.flame=f;
+  const pl=new T.PointLight(0x9cc0ff,0,5);pl.position.set(0,2.1,0);g.add(pl);L3.fLight=pl;}
+ L3.FLAMEP=new T.Vector3(3.2,2.0,1.5);
+ // agar slant cultures in a rack
+ {const rk=M(0x3d5a80,{roughness:.6}),r=new T.Group();r.position.set(5.5,0,-.6);sc.add(r);
+  mk(box(1.6,.1,.8),rk,[0,.05,0],r);mk(box(1.6,.08,.8),rk,[0,.95,0],r);
+  for(const x of[-.75,.75])for(const z of[-.35,.35])mk(box(.06,.9,.06),rk,[x,.5,z],r);
+  L3.caps={};
+  for(const [id,x] of[['tube',5.15],['tube2',5.85]]){const g=grp(id,x,0,-.6);
+   mk(cyl(.17,.17,1.9),G(0xeaf3f7,.45),[0,1.0,0],g,true);
+   mk(cyl(.15,.15,.75),M(0xe8dcae,{roughness:.5}),[0,.47,0],g);
+   const sl=mk(box(.27,.03,.42),M(0xe8dcae,{roughness:.5}),[0,.95,0],g);sl.rotation.x=-.95;
+   const gr=mk(box(.12,.035,.36),M(0xf3ead0,{roughness:.8}),[0,.965,.01],g);gr.rotation.x=-.95;
+   L3.caps[id]=mk(cyl(.2,.2,.3),M(0xe6a23c),[0,2.0,0],g)}}
+ // inoculating loop
+ {const g=grp('loop',5.0,.1,2.5);g.rotation.y=-.25;
+  const h=mk(cyl(.06,.06,1.3),M(0x2f2d35),[-.65,0,0],g);h.rotation.z=Math.PI/2;
+  const wm=M(0xbfc3c8,{metalness:.7,roughness:.3});wm.userData.noGlow=true;
+  const w=mk(cyl(.014,.014,1.1),wm,[.55,0,0],g);w.rotation.z=Math.PI/2;
+  const t=mk(new T.TorusGeometry(.07,.016,8,20),wm,[1.17,0,0],g);t.rotation.x=Math.PI/2;
+  L3.wire=wm;}
+ // bibulous paper
+ {const g=grp('paper',-4.8,0,2.2);
+  mk(box(1.7,.16,1.25),M(0xf3e6ea,{roughness:.95}),[0,.08,0],g);
+  mk(box(1.6,.02,1.15),M(0xfffafb,{roughness:.95}),[0,.17,0],g);}
+ for(const id of PICK){const g=L3.O[id];HOME[id]={x:g.position.x,y:g.position.y,z:g.position.z,rx:g.rotation.x,ry:g.rotation.y,rz:g.rotation.z}}
+ // labels
+ const nar=innerWidth<760,LB={scope:[nar?'กล้อง':'กล้องจุลทรรศน์',4.9],rack:['Staining rack',.55],slide:['สไลด์',.3],cv:['Crystal violet',2.25],iod:[nar?'Iodine':"Gram's iodine",2.95],alc:[nar?'Alcohol':'95% alcohol',2.25],saf:['Safranin',2.95],water:['ขวดน้ำ',2.95],burner:[nar?'Bunsen':'ตะเกียง Bunsen',2.75],tube:['หลอดเชื้อ',2.35],tube2:['E. coli',2.85],loop:['ลูป',.3],paper:[nar?'กระดาษซับ':'Bibulous paper',.35]};
+ L3.labels=Object.entries(LB).map(([id,[t,h]])=>{const d=document.createElement('div');d.className='lb';d.textContent=t;$('#labels').appendChild(d);return{id,h,d}});
+ // particles
+ const pg=new T.SphereGeometry(.035,8,6);
+ for(let i=0;i<80;i++){const m=new T.Mesh(pg,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));m.visible=false;sc.add(m);L3.parts.push({m,v:new T.Vector3(),floor:0,on:false})}
+ // resize + input
+ const ro3=new ResizeObserver(()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(Math.abs(cam.aspect-L3.fitAsp)>.12){L3.fitAsp=cam.aspect;setView(L3.view,true)}});
+ ro3.observe(wrap);
+ bindInput(wrap);
+}
+/* camera */
+const VW={all:{tx:.2,ty:.5,tz:.3,w:16.5},tray:{tx:.7,ty:.4,tz:-.1,w:9.4}};
+function viewParams(v){const p=VW[v],c=L3.cam,vf=c.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*c.aspect);
+ return{tx:p.tx,ty:p.ty,tz:p.tz,th:0,ph:c.aspect<1?.6:.86,r:(p.w/2)/Math.tan(hf/2)+1.5}}
+function setView(v,instant){L3.view=v;const t=viewParams(v);if(instant){Object.assign(L3.C,t);L3.CT=null}else L3.CT={fr:{...L3.C},to:t,t:0};$('#bView').textContent=v==='all'?'ซูมโต๊ะย้อม':'มุมกว้าง'}
+function camUpdate(dt){
+ const C=L3.C;
+ if(L3.CT){const q=L3.CT;q.t=Math.min(1,q.t+dt/.7);const e=q.t<.5?2*q.t*q.t:1-((-2*q.t+2)**2)/2;for(const k in q.to)C[k]=mix(q.fr[k],q.to[k],e);if(q.t>=1)L3.CT=null}
+ const s=Math.sin(C.ph);L3.cam.position.set(C.tx+C.r*s*Math.sin(C.th),C.ty+C.r*Math.cos(C.ph),C.tz+C.r*s*Math.cos(C.th));L3.cam.lookAt(C.tx,C.ty,C.tz);
+}
+function bindInput(el){
+ const P=new Map();let down=null,moved=false,pd=0,r0=0,lastHov=0;
+ const dist=()=>{const a=[...P.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1};
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(P.size===1){down={x:e.clientX,y:e.clientY};moved=false}else if(P.size===2){pd=dist();r0=L3.C.r;moved=true}});
+ el.addEventListener('pointermove',e=>{
+  if(!P.has(e.pointerId)){if(e.pointerType==='mouse'&&e.timeStamp-lastHov>60){lastHov=e.timeStamp;L3.hover=hitId(e.clientX,e.clientY);el.classList.toggle('pt',!!L3.hover)}return}
+  const p=P.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(P.size===1){if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>7)moved=true;
+   if(moved){L3.CT=null;L3.C.th=clamp(L3.C.th-dx*.005,-.85,.85);L3.C.ph=clamp(L3.C.ph-dy*.005,.32,1.25)}}
+  else if(P.size===2){L3.CT=null;L3.C.r=clamp(r0*pd/dist(),4,70)}});
+ const up=e=>{const had=P.delete(e.pointerId);if(had&&e.type==='pointerup'&&!moved&&P.size===0)onTap(hitId(e.clientX,e.clientY))};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ el.addEventListener('wheel',e=>{e.preventDefault();L3.CT=null;L3.C.r=clamp(L3.C.r*(1+Math.sign(e.deltaY)*.08),4,70)},{passive:false});
+}
+function hitId(cx,cy){
+ if(!L3.ok)return null;
+ const rc=L3.R.domElement.getBoundingClientRect();
+ L3.ptr.set(((cx-rc.left)/rc.width)*2-1,-((cy-rc.top)/rc.height)*2+1);
+ L3.ray.setFromCamera(L3.ptr,L3.cam);
+ for(const h of L3.ray.intersectObjects(Object.values(L3.O),true)){let o=h.object,vis=true;while(o&&!o.userData.id){if(!o.visible)vis=false;o=o.parent}if(o&&vis&&o.visible)return o.userData.id}
+ return null;
+}
+/* tweens + particles */
+const gp=(o,k)=>k[0]==='r'?o.rotation[k[1]]:o.position[k];
+const spv=(o,k,v)=>{if(k[0]==='r')o.rotation[k[1]]=v;else o.position[k]=v};
+function tw(o,to,dur){return new Promise(res=>{const fr={};for(const k in to)fr[k]=gp(o,k);L3.tw.push({o,fr,to,dur,t:0,res})})}
+const wait=s=>tw({position:{x:0},rotation:{}},{x:0},s);
+function stepTw(dt){for(let i=L3.tw.length-1;i>=0;i--){const w=L3.tw[i];w.t+=dt;const k=Math.min(1,w.t/w.dur),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;for(const key in w.to)spv(w.o,key,mix(w.fr[key],w.to[key],e));if(k>=1){L3.tw.splice(i,1);w.res()}}}
+function emit(pos,col,v,floor,size){const p=L3.parts.find(q=>!q.on);if(!p)return;p.on=true;p.m.visible=true;p.m.position.copy(pos);p.v.copy(v);p.floor=floor;p.m.material.color.setHex(col);p.m.scale.setScalar(size||1)}
+function stepParts(dt){for(const p of L3.parts){if(!p.on)continue;p.v.y-=14*dt;p.m.position.addScaledVector(p.v,dt);if(p.m.position.y<p.floor){p.on=false;p.m.visible=false}}}
+function tipW(id){const v=new THREE.Vector3();L3.O[id].userData.tip.getWorldPosition(v);return v}
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+function emitDrop(r){emit(tipW(r),REAG[r].hex,V(rnd(-.15,.15),-.4,rnd(-.1,.1)),.47,1.2)}
+function emitStream(){emit(tipW('water'),0xbfe3f5,V(rnd(-.25,.05),-1,rnd(-.08,.08)),.47,.9)}
+function emitRunoff(){const p=L3.O.slide.position,c=new THREE.Color(0xdfe9ee).lerp(new THREE.Color(0x4a2378),clamp(S.slide.runoff*1.1));emit(V(p.x+.76,p.y,p.z+rnd(-.15,.15)),c.getHex(),V(.35,0,0),.22,1)}
+/* poses */
+function restOf(id){
+ if(id==='slide'&&S.slide.rest==='rack'){const p=L3.RACKP;return{x:p.x,y:p.y,z:p.z,rx:0,ry:0,rz:0}}
+ return HOME[id];
+}
+function liftPose(id){const r=restOf(id);return{x:r.x,y:r.y+(id==='slide'?.9:id==='loop'?1:.7),z:r.z,rx:0,ry:id==='loop'?0:r.ry,rz:0}}
+function smearW(){return L3.O.slide.localToWorld(V(.16,.03,0))}
+function overPose(g,T,th){const tp=g.userData.tip.position,c=Math.cos(th),s=Math.sin(th);return{x:T.x-(tp.x*c-tp.y*s),y:T.y-(tp.x*s+tp.y*c),z:T.z-tp.z,rz:th,rx:0}}
+function glow(g,v){g.traverse(m=>{if(!m.isMesh||!m.material.emissive||m.material.userData.noGlow)return;const u=m.userData;if(u.eb===undefined){u.eb=m.material.emissive.getHex();u.ei=m.material.emissiveIntensity}m.material.emissive.setHex(u.eb);if(v>0){m.material.emissive.lerp(L3.HL,v);m.material.emissiveIntensity=1}else m.material.emissiveIntensity=u.ei})}
+/* actions */
+function updHeld(){
+ const h=S&&S.held,el=$('#held');
+ if(!h||S.hm){el.hidden=true;return}
+ el.hidden=false;let t='ถือ'+NAME[h];
+ if(h==='loop'){const T=S.loop.temp;t+=T>.6?' · ร้อนแดง':T>.3?' · ยังร้อน':'';if(S.loop.load)t+=' · มีเชื้อติดอยู่'}
+ setT('heldTxt',t);
+}
+async function pickUp(id){
+ if(id==='slide'&&S.slide.flood)return info('น้ำยายังท่วมสไลด์อยู่');
+ S.held=id;S.busy=true;updHeld();
+ await tw(L3.O[id],liftPose(id),.25);S.busy=false;
+}
+async function putBack(){
+ const id=S.held;if(!id)return;
+ if(id==='loop'&&S.loop.dirty)flagErr('dirtyLoop');
+ S.busy=true;S.held=null;updHeld();
+ await tw(L3.O[id],restOf(id),.3);S.busy=false;
+}
+function toggleFlame(){
+ S.flame=!S.flame;if(S.flame)S.done.burner=1;
+ L3.flame.visible=S.flame;L3.fLight.intensity=S.flame?.9:0;
+ const b=$('#bFlame');b.textContent=S.flame?'ดับตะเกียง':'จุดตะเกียง';b.setAttribute('aria-pressed',String(S.flame));
+}
+function onTap(id){
+ if(!S||S.busy||S.hm||S.finished||!$('#startM').hidden)return;
+ const h=S.held;
+ if(!h){
+  if(!id)return;
+  if(id==='burner')return toggleFlame();
+  if(PICK.includes(id)){if(id==='slide'&&S.slide.rest==='scope')return;return pickUp(id)}
+  return info('แตะอุปกรณ์ที่จะหยิบก่อน');
+ }
+ if(!id||id===h)return putBack();
+ if(h==='slide'&&id===S.slide.rest)return putBack();
+ if(!targetsFor(h).includes(id))return info(`ใช้${NAME[h]}กับ${NAME[id]}ไม่ได้`);
+ if(h==='loop')return id==='burner'?aSter():id==='slide'?aSmear():aTake(id);
+ if(h==='slide')return id==='burner'?aPass():aPlace(id);
+ if(h==='paper')return aBlot();
+ if(h==='water'&&!(S.slide.rest==='rack'&&S.slide.smear))return aDrop();
+ if(h==='alc'||h==='water')return aHoldMode(h);
+ return aFlood(h);
+}
+async function aSter(){
+ if(!S.flame)return info('ตะเกียงยังไม่ได้จุด');
+ const g=L3.O.loop,F=L3.FLAMEP;S.busy=true;
+ await tw(g,{x:F.x-1.17,y:F.y,z:F.z,rz:0,ry:0},.45);
+ const was=S.loop.dirty;S.loop.temp=1;S.loop.ever=true;S.loop.dirty=false;S.loop.load=null;
+ S.done.ster=1;if(was&&S.slide.smear)S.done.ster2=1;
+ await wait(.6);await tw(g,liftPose('loop'),.4);S.busy=false;updHeld();
+}
+async function aTake(id){
+ const g=L3.O.loop,tb=L3.O[id],cap=L3.caps[id],a=-1.15,c=Math.cos(a)*1.17,s=Math.sin(a)*1.17,px=tb.position.x,pz=tb.position.z;
+ if(!S.loop.ever)flagErr('noFlameLoop');else if(S.loop.dirty)flagErr('reuseLoop');else if(S.loop.temp>.3)flagErr('hotLoop');
+ S.busy=true;
+ tw(cap,{x:.5,y:2.3,rz:.5},.3);
+ await tw(g,{x:px-c,y:2.5-s,z:pz,rz:a},.45);
+ await tw(g,{y:1.05-s},.35);
+ S.loop.load=id==='tube2'?S.orgs[1]:S.orgs[0];S.loop.dirty=true;
+ await tw(g,{y:2.5-s},.3);tw(cap,{x:0,y:2.0,rz:0},.3);await tw(g,liftPose('loop'),.4);S.busy=false;updHeld();
+}
+async function aSmear(){
+ const sl=S.slide,org=S.loop.load;
+ if(!org)return info('ลูปยังไม่มีเชื้อ');
+ if(sl.seq.length)return info('สไลด์นี้ย้อมสีไปแล้ว');
+ const g=L3.O.loop,p=smearW(),a=-.5,c=Math.cos(a)*1.17,s=Math.sin(a)*1.17;S.busy=true;
+ await tw(g,{x:p.x-c,y:p.y+.25-s,z:p.z,rz:a},.4);
+ await tw(g,{y:p.y-s},.2);
+ for(const d of[.2,-.2,.12,-.12,.06])await tw(g,{x:p.x-c+d,z:p.z+d*.4},.12);
+ const wetDrop=sl.drop&&sl.wet>.05,n=(sl.tr[org]=(sl.tr[org]||0)+1);
+ if(!wetDrop)flagErr('noDrop');
+ if(n>=3)flagErr('thick');
+ genCells(sl,[org],{thick:n>=3,clumpy:!wetDrop});
+ S.loop.load=null;sl.smear++;sl.wet=1;sl.blotted=false;
+ if(S.orgs.every(o=>sl.tr[o]))S.done.smear=1;
+ await tw(g,liftPose('loop'),.35);S.busy=false;updHeld();
+}
+async function aDrop(){
+ const sl=S.slide;
+ if(sl.rest==='scope')return;
+ if(sl.seq.length)return info('สไลด์อยู่นอก staining rack');
+ const g=L3.O.water,T=smearW();T.y+=2.6;T.x-=.26;S.busy=true;
+ await tw(g,overPose(g,T,.25),.55);
+ emit(tipW('water'),0xbfe3f5,V(0,-1,0),sl.rest==='rack'?.47:.05,1.6);await wait(.5);
+ sl.drop=true;sl.wet=1;S.done.drop=1;
+ await tw(g,liftPose('water'),.35);await tw(g,HOME.water,.35);
+ S.held=null;updHeld();S.busy=false;
+}
+async function aPass(){
+ const sl=S.slide,F=L3.FLAMEP;
+ if(!S.flame)return info('ตะเกียงยังไม่ได้จุด');
+ if(!sl.smear)return info('ยังไม่มีเชื้อบนสไลด์');
+ if(sl.seq.length)return info('สไลด์นี้ย้อมสีไปแล้ว');
+ const g=L3.O.slide;S.busy=true;
+ await tw(g,{x:F.x-1.6,y:1.95,z:F.z},.35);
+ await tw(g,{x:F.x+1.2},.4);
+ sl.passes++;const wet=sl.wet>.12;
+ for(const c of sl.cells){c.fx++;if(wet)c.d=1}
+ if(wet)flagErr('wetFix');else if(sl.passes===1)S.done.dry=1;
+ sl.wet=Math.max(0,sl.wet-.5);
+ if(sl.passes===5){flagErr('overHeat');for(const c of sl.cells){c.d=Math.max(c.d,.6);if(c.g==='pos')c.k*=1.6}}
+ if(sl.passes>=2)S.done.fix=1;
+ await tw(g,liftPose('slide'),.35);S.busy=false;
+}
+async function aPlace(where){
+ const sl=S.slide,g=L3.O.slide;
+ if(where==='scope'){
+  if(!sl.smear)return info('ยังไม่มีเชื้อบนสไลด์');
+  if(sl.flood||sl.wet>.08){flagErr('wetScope');return info('สไลด์ยังเปียก')}
+  S.busy=true;const sg=L3.O.scope,st=sg.localToWorld(sg.userData.stage.clone());
+  await tw(g,{x:st.x,y:st.y+.6,z:st.z,ry:sg.rotation.y},.45);
+  await tw(g,{y:st.y+.02},.25);
+  sl.rest='scope';S.held=null;updHeld();S.done.scope=1;finalize();S.busy=false;
+  info('กำลังเปิดกล้องจุลทรรศน์');
+  setTimeout(()=>{if(curView==='lab')location.hash='#microscope'},1000);
+  return;
+ }
+ const P=L3.RACKP;S.busy=true;
+ await tw(g,{x:P.x,y:P.y+.4,z:P.z,ry:0},.4);await tw(g,{y:P.y},.2);
+ sl.rest='rack';S.held=null;updHeld();S.done.rack=1;S.busy=false;
+ if(L3.view!=='tray')setView('tray');
+}
+async function aFlood(r){
+ const sl=S.slide;
+ if(sl.rest!=='rack')return info('สไลด์ไม่ได้อยู่บน staining rack');
+ if(!sl.smear)return info('ยังไม่มีเชื้อบนสไลด์');
+ const g=L3.O[r],T=smearW();T.y+=1.15;S.busy=true;
+ await tw(g,overPose(g,T,1.0),.5);
+ for(let i=0;i<6;i++){emitDrop(r);await wait(.09)}
+ await wait(.25);startFlood(r);
+ await tw(g,liftPose(r),.4);await tw(g,HOME[r],.35);
+ S.held=null;updHeld();S.busy=false;
+}
+async function aHoldMode(h){
+ const sl=S.slide;
+ if(sl.rest!=='rack')return info('สไลด์ไม่ได้อยู่บน staining rack');
+ if(!sl.smear)return info('ยังไม่มีเชื้อบนสไลด์');
+ const g=L3.O[h],T=smearW();
+ if(h==='water'){T.y+=2.6;T.x-=.26}else T.y+=1.15;
+ S.busy=true;await tw(g,overPose(g,T,h==='water'?.25:1.0),.5);S.busy=false;
+ S.hm=h;updHeld();
+ const b=$('#bHold');b.textContent=h==='alc'?'กดค้างเพื่อหยดแอลกอฮอล์':'กดค้างเพื่อฉีดน้ำล้าง';b.hidden=false;$('#bDone').hidden=false;
+}
+async function endHoldMode(){
+ if(!S||!S.hm)return;stopHold();
+ const h=S.hm;S.hm=null;$('#bHold').hidden=true;$('#bDone').hidden=true;
+ S.busy=true;await tw(L3.O[h],liftPose(h),.3);await tw(L3.O[h],HOME[h],.35);
+ S.held=null;updHeld();S.busy=false;
+}
+async function aBlot(){
+ const sl=S.slide;
+ if(!sl.smear)return info('ยังไม่มีเชื้อบนสไลด์');
+ if(sl.flood){flagErr('blotFlood');endFlood('blot')}
+ const g=L3.O.paper,p=L3.O.slide.position.clone();S.busy=true;
+ await tw(g,{x:p.x+.1,y:p.y+.6,z:p.z},.4);await tw(g,{y:p.y+.03},.2);await wait(.3);
+ if(!sl.seq.length){flagErr('blotSmear');for(const c of sl.cells)if(!c.lost&&Math.random()<(c.fx?.25:.6))c.lost=true}
+ sl.wet=0;sl.blotted=true;if(sl.seq.length)S.done.blot=1;
+ await tw(g,{y:p.y+.6},.2);await tw(g,HOME.paper,.35);
+ S.held=null;updHeld();S.busy=false;
+}
+function askHint(){
+ if(!S||S.mode!=='practice'||S.finished||!L3.ok)return;
+ S.hints++;const c=curStep();
+ if(c<0)return toast('คำใบ้: ทำครบทุกขั้นแล้ว','hint');
+ const st=STEPS[c];toast(`คำใบ้: ${st[1]} — ${st[2]}`,'hint');
+ L3.hintIds=HINT_IDS[st[0]]||[];L3.hintUntil=performance.now()+6000;
+}
+function stopHold(){if(S)S.holding=null;$('#bHold').classList.remove('on')}
+function holdTick(dts,dt){
+ const h=S.holding;
+ if(h==='water'){washTick(dts);if(Math.random()<dt*45)emitStream()}
+ else if(h==='alc'){if(S.slide.flood!=='alc')startFlood('alc');if(Math.random()<dt*16)emitDrop('alc');if(S.slide.runoff>.04&&Math.random()<dt*12)emitRunoff()}
+}
+/* per-frame visuals */
+function smearLook(){
+ const sl=S.slide,cs=sl.cells,st=Math.max(1,Math.floor(cs.length/240));let n=0,m=0,r=0,g=0,b=0;
+ for(let i=0;i<cs.length;i+=st){m++;const c=cs[i];if(c.lost)continue;const o=cellCol(c);r+=o[0];g+=o[1];b+=o[2];n++}
+ const stained=sl.seq.length>0,alive=m?n/m:0;
+ const col=stained&&n?[r/n,g/n,b/n]:sl.wet>.1?[222,214,190]:[236,229,210];
+ L3.smear.material.color.setRGB(col[0]/255,col[1]/255,col[2]/255);
+ L3.smear.material.opacity=sl.smear?clamp((stained?.5:.28)+.1*sl.smear,0,.9)*(stained?alive:1):0;
+ const pl=L3.pool.material;
+ if(sl.flood){const c=new THREE.Color(REAG[sl.flood].hex);if(sl.flood==='alc')c.lerp(new THREE.Color(0x6a3fa0),clamp(sl.runoff*.8));pl.color.copy(c);pl.opacity=sl.flood==='alc'?.5:.86}
+ else if(sl.wet>.05&&sl.seq.length){pl.color.setHex(0xcfe6f2);pl.opacity=.32*sl.wet}
+ else pl.opacity=0;
+}
+function upd3D(t,dt){
+ if(S.flame){const f=L3.flame;f.scale.set(1+.06*Math.sin(t*23),1+.1*Math.sin(t*17)+.05*Math.sin(t*31),1+.06*Math.cos(t*19));L3.fLight.intensity=.8+.15*Math.sin(t*29)}
+ const T=S.loop.temp;L3.wire.emissive.setRGB(T,T*.32,T*.05);
+ if((L3.sAcc=(L3.sAcc||0)+dt)>.2){L3.sAcc=0;smearLook()}
+ const tg=hintTargets(),pulse=+(.38+.25*Math.sin(t*5)).toFixed(2);
+ for(const id in L3.O){let v=0;if(id===S.held)v=.25;else if(tg.includes(id))v=pulse;else if(id===L3.hover&&!S.hm)v=.14;
+  if(L3.O[id].userData.gv!==v){glow(L3.O[id],v);L3.O[id].userData.gv=v}}
+}
+function hintTargets(){return S&&L3.hintIds&&performance.now()<L3.hintUntil?L3.hintIds:[]}
+function updLabels(){
+ const el=L3.R.domElement,W=el.clientWidth,H=el.clientHeight,v=L3.v3,tg=hintTargets();
+ for(const l of L3.labels){const g=L3.O[l.id];if(!g.visible){l.d.style.visibility='hidden';continue}v.set(0,l.h,0);g.localToWorld(v);v.project(L3.cam);
+  if(v.z>1){l.d.style.visibility='hidden';continue}l.d.style.visibility='';
+  l.d.style.transform=`translate(${((v.x+1)/2*W).toFixed(1)}px,${((1-v.y)/2*H).toFixed(1)}px) translate(-50%,-100%)`;
+  l.d.classList.toggle('tg',tg.includes(l.id))}
+}
+let lastHUD={};
+function setT(id,v){if(lastHUD[id]!==v){lastHUD[id]=v;$('#'+id).textContent=v}}
+function updHUD(){
+ const sl=S.slide;let nm,big,sub;
+ if(sl.flood){nm=REAG[sl.flood].n;big=sl.flood==='alc'?sl.fAge.toFixed(1)+' วิ':fmt(sl.fAge);sub='เวลาที่น้ำยาอยู่บนสไลด์'}
+ else if(S.holding==='water'){nm='กำลังล้างน้ำ';big=S.washT.toFixed(1)+' วิ';sub='เวลาที่ฉีดน้ำ'}
+ else{nm='ตัวจับเวลา';big=fmt(S.t);sub='เวลาจำลองทั้งหมด'}
+ setT('tName',nm);setT('tBig',big);setT('tSub',sub);
+ const st=[];
+ if(!sl.smear)st.push(sl.drop?'มีหยดน้ำ':'ว่าง');
+ else{st.push(sl.wet>.6?'เปียก':sl.wet>.05?'หมาด ๆ':'แห้ง');if(sl.passes)st.push(`ผ่านไฟ ${sl.passes} ครั้ง`)}
+ if(sl.flood)st.push(REAG[sl.flood].n+' อยู่บนสไลด์');
+ setT('tSl','สไลด์: '+st.join(' · '));
+ const isA=sl.flood==='alc';$('#runoff').hidden=!isA;
+ if(isA){const c=new THREE.Color(0xeef2f4).lerp(new THREE.Color(0x4a2378),clamp(sl.runoff*1.05));$('#roBar').style.background='#'+c.getHexString()}
+ $$('#spd button').forEach(b=>b.disabled=isA&&b.dataset.s!=='1');
+ if(S.held==='loop')updHeld();
+}
+function reset3D(){
+ L3.tw.length=0;L3.hintIds=[];
+ for(const id of PICK){const g=L3.O[id],h=HOME[id];g.position.set(h.x,h.y,h.z);g.rotation.set(h.rx,h.ry,h.rz)}
+ L3.flame.visible=false;L3.fLight.intensity=0;const b=$('#bFlame');b.textContent='จุดตะเกียง';b.setAttribute('aria-pressed','false');
+ L3.smear.material.opacity=0;L3.pool.material.opacity=0;
+ for(const p of L3.parts){p.on=false;p.m.visible=false}
+ const COL={sa:0xe6a23c,ec:0x3c8de6,bc:0x3aa17e},unk=S.spec==='unk';
+ ['tube','tube2'].forEach((id,i)=>{const o=S.orgs[i],cap=L3.caps[id];L3.O[id].visible=!!o;cap.position.set(0,2,0);cap.rotation.set(0,0,0);
+  if(o){cap.material.color.setHex(unk?0x8a8a8a:COL[o]);L3.labels.find(l=>l.id===id).d.textContent=unk?'Unknown':ORG[o].s}});
+ NAME.tube2='หลอดเชื้อ '+(S.orgs[1]?ORG[S.orgs[1]].s:'');NAME.tube=unk?'หลอดเชื้อ Unknown':'หลอดเชื้อ '+ORG[S.orgs[0]].s;
+ $('#bHold').hidden=true;$('#bDone').hidden=true;updHeld();
+ for(const id in L3.O)L3.O[id].userData.gv=-1;
+}
+function frame(now){
+ L3.raf=requestAnimationFrame(frame);
+ const dt=Math.min(.05,(now-(L3.last||now))/1000);L3.last=now;
+ if(curView!=='lab'||!L3.ok)return;
+ const live=S&&!S.finished&&$('#startM').hidden&&$('#cfmM').hidden;
+ if(live){const dts=dt*S.speed;simTick(dts);if(S.holding)holdTick(dts,dt)}
+ stepTw(dt);stepParts(dt);camUpdate(dt);if(S)upd3D(now/1000,dt);
+ L3.R.render(L3.sc,L3.cam);updLabels();
+ if(S&&(L3.hAcc=(L3.hAcc||0)+dt)>.1){L3.hAcc=0;updHUD()}
+}
+function enterLab(){
+ if(!init3D()){$('#err3d').hidden=false;$('#startM').hidden=true;return}
+ if(!S||S.finished)$('#startM').hidden=false;
+ L3.last=performance.now();if(!L3.raf)L3.raf=requestAnimationFrame(frame);
+}
+$('#bStart').onclick=()=>{
+ if(!L3.ok)return;
+ const spec=$('input[name=spec]:checked').value,mode=$('input[name=mode]:checked').value;
+ newSim(spec,mode);reset3D();lastHUD={};$('#startM').hidden=true;$('#toasts').innerHTML='';$('#bHint').hidden=mode!=='practice';
+ $('#specTxt').textContent=(spec==='unk'?'Unknown specimen':SPECS[spec].lab)+' · '+(mode==='exam'?'โหมดสอบ':'โหมดฝึกซ้อม');
+ setSpeed(1);setView('all');
+};
+$('#bRestart').onclick=()=>{if(!S||S.finished){$('#startM').hidden=false;return}$('#cfmM').hidden=false};
+$('#cfmLNo').onclick=()=>$('#cfmM').hidden=true;
+$('#cfmLYes').onclick=()=>{$('#cfmM').hidden=true;stopHold();$('#startM').hidden=false};
+$('#bView').onclick=()=>{if(L3.ok)setView(L3.view==='all'?'tray':'all')};
+$('#bLbl').onclick=e=>{const on=$('#labels').classList.toggle('off');e.currentTarget.setAttribute('aria-pressed',String(!on))};
+$('#bFlame').onclick=()=>{if(S&&!S.finished&&!S.busy)toggleFlame()};
+$('#bPut').onclick=()=>{if(S&&!S.busy)putBack()};
+$('#bDone').onclick=()=>endHoldMode();
+$('#spd').onclick=e=>{const b=e.target.closest('button');if(b&&S&&!b.disabled)setSpeed(+b.dataset.s)};
+$('#bHint').onclick=()=>askHint();
+{const bH=$('#bHold');
+ const start=()=>{if(!S||!S.hm||S.holding)return;S.holding=S.hm;bH.classList.add('on');if(S.hm==='water')S.washT=0;else setSpeed(1)};
+ bH.addEventListener('pointerdown',e=>{e.preventDefault();try{bH.setPointerCapture(e.pointerId)}catch(x){}start()});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>bH.addEventListener(t,stopHold));
+ bH.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();start()}});
+ bH.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')stopHold()});
+ bH.addEventListener('contextmenu',e=>e.preventDefault());}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&curView==='lab'&&S&&S.held&&!S.busy)putBack()});
+
+/* ---------- microscope ---------- */
+const FD={4:2400,10:900,40:180,100:70},SENS={4:.05,10:.1,40:.32,100:.75},TOL={4:5,10:3.5,40:2,100:1.1};
+const MS={src:null,obj:10,focus:20,fz:55,light:.55,oil:false,x:0,y:0,demoCaps:[],demo:null};
+const mc=$('#mc'),mx=mc.getContext('2d'),off=document.createElement('canvas'),ox=off.getContext('2d');
+let msQ=false;
+const hash2=(a,b)=>{const h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h)};
+const labSlide=()=>S&&S.finished?S.slide:null;
+const capsArr=()=>labSlide()&&MS.src===S.slide?S.caps:MS.demoCaps;
+function enterScope(){
+ const lab=labSlide(),src=lab||(MS.demo||(MS.demo=demoSlide()));
+ if(MS.src!==src){MS.src=src;Object.assign(MS,{obj:10,focus:20,fz:rnd(40,68),light:.55,oil:false,x:rnd(-300,300),y:rnd(-200,200)})}
+ $('#slideName').textContent=lab?'สไลด์ของคุณ · '+(S.spec==='unk'?'Unknown specimen':SPECS[S.spec].lab):src.name;
+ const a=$('#toRep');a.href=lab?'#report':'#lab';a.textContent=lab?'บันทึกผลการทดลอง':'ไปทำ Experiment 9';
+ MS.showHint=false;$('#shint').hidden=true;const hb=$('#sHintB');hb.hidden=!!(lab&&S.mode==='exam');hb.setAttribute('aria-pressed','false');hb.textContent='คำใบ้';
+ syncScopeUI();sizeScope();
+}
+function sizeScope(){const w=mc.clientWidth;if(!w)return;const px=Math.round(w*Math.min(devicePixelRatio||1,2));if(mc.width!==px)mc.width=mc.height=px;reqScope()}
+new ResizeObserver(()=>{if(curView==='microscope')sizeScope()}).observe(mc);
+function reqScope(){if(msQ)return;msQ=true;requestAnimationFrame(()=>{msQ=false;drawScope()})}
+function syncScopeUI(){
+ $$('#objs button').forEach(b=>{const on=+b.dataset.o===MS.obj;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+ $('#fc').value=MS.focus;$('#lt').value=Math.round(MS.light*100);
+ const o=$('#oil');o.classList.toggle('on',MS.oil);o.textContent=MS.oil?'มีน้ำมันบนสไลด์แล้ว':'หยด immersion oil';
+ renderCaps();
+}
+function drawCell(x,c,sx,sy,u,col){
+ const d=c.d,j=c.j;
+ if(c.t==='co'){x.fillStyle=col;x.beginPath();x.ellipse(sx,sy,Math.max(.8,.5*u*j*(1+.35*d)),Math.max(.8,.5*u*j*(1-.3*d)),c.j*7,0,6.283);x.fill();return}
+ x.strokeStyle=col;const ca=Math.cos(c.a),sa=Math.sin(c.a);
+ if(c.t==='sp'){x.lineWidth=Math.max(1,.45*u);const L=5*u*j;x.beginPath();for(let i=0;i<=16;i++){const t=i/16-.5,px=t*L,py=Math.sin(t*2.5*2*Math.PI)*.55*u;const X=sx+px*ca-py*sa,Y=sy+px*sa+py*ca;i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();return}
+ const big=c.t==='bl',wd=(big?.9:.62)*u,L=(big?3:2)*u*j*(1-.35*d),h=Math.max(.4,(L-wd)/2);
+ x.lineWidth=Math.max(1,wd);x.beginPath();x.moveTo(sx-ca*h,sy-sa*h);
+ if(d>.3){const b=.6*d;x.quadraticCurveTo(sx-sa*h*b,sy+ca*h*b,sx+ca*h,sy+sa*h)}else x.lineTo(sx+ca*h,sy+sa*h);
+ x.stroke();
+}
+function drawScope(){
+ const src=MS.src;if(!src||!mc.width)return;
+ const W=mc.width,k=W/400,fd=FD[MS.obj],u=W/fd,noOil=MS.obj===100&&!MS.oil,df=Math.abs(MS.focus-MS.fz);
+ let blur=Math.max(0,df-TOL[MS.obj])*SENS[MS.obj]*4*k;if(noOil)blur+=10*k;
+ let I=MS.light*1.35;if(noOil)I*=.6;
+ const br=Math.min(1,I),wash=clamp((I-1)*2.2,0,.65);
+ const w=Math.max(16,Math.round(W/(1+blur*.32)));
+ off.width=off.height=w;ox.setTransform(w/W,0,0,w/W,0,0);
+ const bg=[246*br,242*br,234*br],tint=c=>[0,1,2].map(i=>Math.round(mix(c[i]*br,bg[i],wash)));
+ ox.fillStyle=`rgb(${bg.map(Math.round)})`;ox.fillRect(0,0,W,W);
+ const cs=src.cells,st=Math.max(1,Math.floor(cs.length/300));let n=0,m=0,ar=0,ag=0,ab=0;
+ for(let i=0;i<cs.length;i+=st){m++;const c=cs[i];if(c.lost)continue;const o=cellCol(c);ar+=o[0];ag+=o[1];ab+=o[2];n++}
+ const alive=m?n/m:0,avg=n?tint([ar/n,ag/n,ab/n]):bg.map(Math.round);
+ const cx=W/2-MS.x*u,cy=W/2-MS.y*u,dens=clamp(cs.length/2000*.5*alive,0,.8);
+ const inS=(x,y)=>(x/6000)**2+(y/3000)**2<=1;
+ if(MS.obj<=40&&n){
+  const f=MS.obj===40?.35:1;
+  ox.save();ox.beginPath();ox.ellipse(cx,cy,6000*u,3000*u,0,0,6.283);ox.clip();
+  ox.fillStyle=`rgb(${avg})`;ox.globalAlpha=dens*.32*f;ox.fillRect(0,0,W,W);
+  for(const b of src.blot){ox.globalAlpha=dens*b.a*.22*f;ox.beginPath();ox.arc(cx+b.x*u,cy+b.y*u,b.r*u,0,6.283);ox.fill()}
+  ox.restore();ox.globalAlpha=1;
+  if(MS.obj===10){const g=9,s=Math.max(1,1.3*k),x0=Math.floor((MS.x-fd/2)/g),x1=Math.ceil((MS.x+fd/2)/g),y0=Math.floor((MS.y-fd/2)/g),y1=Math.ceil((MS.y+fd/2)/g);
+   ox.fillStyle=`rgb(${avg})`;
+   for(let gx=x0;gx<=x1;gx++)for(let gy=y0;gy<=y1;gy++){const h=hash2(gx,gy);if(h>dens*.8)continue;const wx=gx*g+hash2(gy,gx)*g,wy=gy*g+h*g;if(!inS(wx,wy))continue;ox.globalAlpha=.35+.6*hash2(gx+7,gy);ox.fillRect(W/2+(wx-MS.x)*u,W/2+(wy-MS.y)*u,s,s)}
+   ox.globalAlpha=1}
+ }
+ let seen=0;
+ if(MS.obj>=40){
+  const half=fd/2+8,P=PATCH,md=v=>((v%P)+P)%P;ox.lineCap='round';
+  for(const c of cs){if(c.lost)continue;
+   const dx=md(c.x-MS.x+P/2)-P/2;if(dx>half||dx<-half)continue;
+   const dy=md(c.y-MS.y+P/2)-P/2;if(dy>half||dy<-half)continue;
+   if(!inS(MS.x+dx,MS.y+dy))continue;
+   const o=cellCol(c),t=tint(o);seen++;
+   drawCell(ox,c,W/2+dx*u,W/2+dy*u,u,`rgba(${t[0]},${t[1]},${t[2]},${o[3].toFixed(2)})`);
+  }
+ }
+ mx.setTransform(1,0,0,1,0,0);mx.fillStyle='#07050b';mx.fillRect(0,0,W,W);
+ mx.save();mx.beginPath();mx.arc(W/2,W/2,W/2-1,0,6.283);mx.clip();
+ mx.imageSmoothingEnabled=true;mx.imageSmoothingQuality='high';mx.drawImage(off,0,0,w,w,0,0,W,W);
+ const vg=mx.createRadialGradient(W/2,W/2,W*.3,W/2,W/2,W/2);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');mx.fillStyle=vg;mx.fillRect(0,0,W,W);
+ if(MS.obj>=40&&blur<3*k&&br>.25){const um=MS.obj===100?10:50,L=um*u,x0=W*.6,y0=W*.8;mx.strokeStyle=mx.fillStyle='rgba(25,18,35,.85)';mx.lineWidth=2.5*k;mx.beginPath();mx.moveTo(x0,y0);mx.lineTo(x0+L,y0);mx.stroke();mx.font=`600 ${14*k}px "IBM Plex Sans Thai",sans-serif`;mx.fillText(um+' µm',x0,y0-7*k)}
+ mx.restore();
+ let h;
+ if(noOil)h='ที่ 100× ต้องหยด immersion oil ก่อน ภาพจึงมืดและเบลอ';
+ else if(I<.35)h='แสงน้อยเกินไป เพิ่มความสว่าง';
+ else if(I>1.15)h='แสงจ้าเกินไป สีซีดจาง ลองลดความสว่างลง';
+ else if(blur>1.6*k)h=df>12?'ภาพเบลอมาก หมุนโฟกัสหยาบ (coarse) ก่อน':'ใกล้ชัดแล้ว ใช้โฟกัสละเอียด (fine) ปรับอีกนิด';
+ else if(!n)h='ไม่พบเซลล์บนสไลด์ เชื้ออาจหลุดออกระหว่างล้างน้ำ';
+ else if(!inS(MS.x,MS.y)||(MS.obj>=40&&!seen))h='ตรงนี้ไม่มีเชื้อ ลากสไลด์กลับเข้าหาบริเวณ smear';
+ else if(MS.obj<100)h=MS.obj===40?'ภาพชัดแล้ว หยดน้ำมันแล้วเปลี่ยนเป็น 100× เพื่อดูรูปร่างและการเรียงตัว':'ภาพชัดแล้ว เพิ่มกำลังขยายทีละขั้น';
+ else h='ภาพชัดแล้ว สังเกตสี รูปร่าง และการเรียงตัว แล้วกดถ่ายภาพ';
+ $('#shint').textContent=h;
+ $('#magTxt').textContent=MS.obj*10+'×';$('#fovTxt').textContent=`· objective ${MS.obj}× กับ eyepiece 10×`;
+}
+$('#objs').onclick=e=>{const b=e.target.closest('button');if(!b)return;MS.obj=+b.dataset.o;if(MS.obj===100&&!MS.oil&&labSlide()&&MS.src===S.slide)flagErr('noOil');syncScopeUI();reqScope()};
+$('#fc').oninput=e=>{MS.focus=+e.target.value;reqScope()};
+$('#ffm').onclick=()=>{MS.focus=clamp(MS.focus-.4,0,100);$('#fc').value=MS.focus;reqScope()};
+$('#ffp').onclick=()=>{MS.focus=clamp(MS.focus+.4,0,100);$('#fc').value=MS.focus;reqScope()};
+$('#lt').oninput=e=>{MS.light=e.target.value/100;reqScope()};
+$('#oil').onclick=()=>{MS.oil=!MS.oil;syncScopeUI();reqScope()};
+{let drag=null;
+ mc.addEventListener('pointerdown',e=>{mc.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY};mc.style.cursor='grabbing'});
+ mc.addEventListener('pointermove',e=>{if(!drag)return;const d=mc.width/mc.clientWidth,u=mc.width/FD[MS.obj];MS.x=clamp(MS.x-(e.clientX-drag.x)*d/u,-6500,6500);MS.y=clamp(MS.y-(e.clientY-drag.y)*d/u,-3500,3500);drag={x:e.clientX,y:e.clientY};reqScope()});
+ for(const t of['pointerup','pointercancel'])mc.addEventListener(t,()=>{drag=null;mc.style.cursor=''});
+ mc.addEventListener('keydown',e=>{const s=FD[MS.obj]*.08,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(!m)return;e.preventDefault();MS.x=clamp(MS.x+m[0],-6500,6500);MS.y=clamp(MS.y+m[1],-3500,3500);reqScope()});}
+$('#cap').onclick=()=>{drawScope();let url;try{url=mc.toDataURL('image/jpeg',.82)}catch(e){return}const a=capsArr();a.push({u:url,o:MS.obj});if(a.length>4)a.shift();renderCaps()};
+$('#sHintB').onclick=e=>{MS.showHint=!MS.showHint;const b=e.currentTarget;b.setAttribute('aria-pressed',String(MS.showHint));b.textContent=MS.showHint?'ซ่อนคำใบ้':'คำใบ้';$('#shint').hidden=!MS.showHint;if(MS.showHint&&labSlide()&&MS.src===S.slide)S.hints++;reqScope()};
+const capHTML=a=>a.map(c=>`<figure><img src="${c.u}" alt="ภาพจากกล้องที่ ${c.o*10}×"><figcaption>${c.o*10}×</figcaption></figure>`).join('');
+function renderCaps(){$('#caps').innerHTML=capHTML(capsArr())}
+
+/* ---------- report ---------- */
+const RF=[
+ ['g','Gram reaction',[['pos','Gram-positive'],['neg','Gram-negative']]],
+ ['sh','Bacterial morphology',[['cocci','Cocci — ทรงกลม'],['bacilli','Bacilli — รูปแท่ง'],['spirilla','Spirilla — รูปเกลียว']]],
+ ['ar','Arrangement',[['single','เซลล์เดี่ยว'],['diplo','Diplo- — เรียงเป็นคู่'],['strepto','Strepto- — เรียงเป็นสาย'],['staphylo','Staphylo- — เรียงเป็นกลุ่ม']]],
+ ['c','Observed color',[['purple','ม่วง (purple)'],['pink','ชมพู (pink)']]]
+];
+const SH={pos:'Gram-positive',neg:'Gram-negative',cocci:'cocci',bacilli:'bacilli',spirilla:'spirilla',single:'เซลล์เดี่ยว',diplo:'diplo-',strepto:'strepto-',staphylo:'staphylo-',purple:'ม่วง',pink:'ชมพู'};
+const dc=$('#dc'),dx=dc.getContext('2d');let pen='#4a2378',drawing=false;
+function initDraw(fresh){
+ const w=dc.clientWidth||300,px=Math.round(w*Math.min(devicePixelRatio||1,2));dc.width=dc.height=px;dx.clearRect(0,0,px,px);
+ if(!fresh&&S&&S.draw){const im=new Image();im.onload=()=>dx.drawImage(im,0,0,px,px);im.src=S.draw}
+}
+const dpos=e=>{const r=dc.getBoundingClientRect();return{x:(e.clientX-r.left)*dc.width/r.width,y:(e.clientY-r.top)*dc.height/r.height}};
+const dstroke=()=>{dx.strokeStyle=pen;dx.lineWidth=dc.width/42;dx.lineCap=dx.lineJoin='round';dx.stroke()};
+dc.addEventListener('pointerdown',e=>{if(!S||S.review)return;dc.setPointerCapture(e.pointerId);drawing=true;const p=dpos(e);dx.beginPath();dx.moveTo(p.x,p.y);dx.lineTo(p.x+.1,p.y+.1);dstroke()});
+dc.addEventListener('pointermove',e=>{if(!drawing)return;const p=dpos(e);dx.lineTo(p.x,p.y);dstroke()});
+for(const t of['pointerup','pointercancel'])dc.addEventListener(t,()=>{if(drawing&&S){drawing=false;try{S.draw=dc.toDataURL()}catch(e){}}});
+$('.pens').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='dClr'){if(S&&!S.review){dx.clearRect(0,0,dc.width,dc.height);S.draw=null}return}pen=b.dataset.c;$$('.pens button[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
+function readAns(){const o={};for(const [k] of RF)o[k]=new Set($$(`#rFields input[name="${k}"]:checked`).map(i=>i.value));return o}
+function updEntry(){const a=readAns(),t=RF.map(([k])=>[...a[k]].map(v=>SH[v]).join(' + ')).filter(Boolean).join(' · ');$('#entry').textContent=t||'ยังไม่ได้เลือก'}
+$('#rFields').addEventListener('change',()=>{updEntry();if(S)S.ans=readAns()});
+function enterReport(){
+ const has=!!(S&&S.finished);
+ $('#repEmpty').hidden=has;$('#repForm').hidden=!has;$('#review').hidden=!(has&&S.review);
+ if(!has)return;
+ $('#rMode').textContent=S.mode==='exam'?'Exam mode':'Practice mode';
+ $('#rSpec').textContent='ตัวอย่างเชื้อ: '+(S.spec==='unk'?(S.review?'Unknown specimen — '+ORG[S.orgs[0]].n:'Unknown specimen (ไม่บอกชื่อ)'):SPECS[S.spec].lab);
+ const f=$('#rFields'),fresh=f.dataset.sid!==String(S.id);
+ if(fresh){f.dataset.sid=S.id;
+  f.innerHTML=RF.map(([k,lg,os])=>`<fieldset><legend>${lg}</legend><div class="chips">${os.map(([v,l])=>`<label><input type="checkbox" name="${k}" value="${v}">${l}</label>`).join('')}</div></fieldset>`).join('');
+  for(const i of['rInt','rCon','rErr'])$('#'+i).value='';
+ }
+ initDraw(fresh);
+ $('#rCaps').innerHTML=S.caps.length?capHTML(S.caps):'<p class="small mut">ยังไม่ได้ถ่ายภาพ กลับไปที่ Microscope แล้วกด Capture ได้</p>';
+ $$('#repForm input,#repForm textarea,#bSubmit').forEach(x=>x.disabled=!!S.review);
+ updEntry();
+ if(S.review)renderReview();
+}
+$('#repForm').addEventListener('submit',e=>{
+ e.preventDefault();if(!S||!S.finished||S.review)return;
+ const a=readAns();
+ if(!a.g.size||!a.sh.size||!a.c.size){$('#entry').textContent='เลือก Gram reaction รูปร่าง และสีที่เห็นก่อนส่ง';return}
+ S.review=grade(a);
+ $$('#repForm input,#repForm textarea,#bSubmit').forEach(x=>x.disabled=true);
+ enterReport();$('#review').scrollIntoView({behavior:'smooth',block:'start'});
+});
+function grade(a){
+ const sl=S.slide,E=Object.keys(S.err),pts=c=>E.filter(k=>ERRS[k].c===c).reduce((s,k)=>s+ERRS[k].p,0);
+ const acc=clamp(100-pts('acc'),0,100),tech=clamp(100-pts('tech'),0,100);
+ const W={cv:[45,90],iod:[45,90],alc:[4,15],saf:[35,65]};
+ const tim=Object.keys(W).map(r=>{const d=sl.contacts.filter(c=>c.r===r).reduce((s,c)=>s+c.d,0),[lo,hi]=W[r];let s=0;if(d>0){const o=d<lo?lo-d:d>hi?d-hi:0;s=Math.round(25*clamp(1-o/(r==='alc'?12:60)))}return{r,d,lo,hi,s}});
+ const time=tim.reduce((s,x)=>s+x.s,0);
+ const app=appearance(sl,S.orgs);
+ const tG=new Set(S.orgs.map(o=>ORG[o].g)),tS=new Set(S.orgs.map(o=>ORG[o].sh)),rA=new Set(S.orgs.flatMap(o=>ORG[o].ar)),oA=new Set(S.orgs.flatMap(o=>ORG[o].opt));
+ const sReq=new Set(),sOpt=new Set();
+ app.forEach(x=>{if(x.col==='purple')sReq.add('purple');else if(x.col==='pink')sReq.add('pink');else if(x.col==='mixed'){sOpt.add('purple');sOpt.add('pink')}});
+ const eq=(A,B)=>A.size===B.size&&[...A].every(v=>B.has(v)),fits=(A,R,O)=>[...R].every(v=>A.has(v))&&[...A].every(v=>R.has(v)||O.has(v));
+ const okG=eq(a.g,tG),okS=eq(a.sh,tS),okA=a.ar.size>0&&fits(a.ar,rA,oA);
+ let okC;
+ if(!sReq.size&&!sOpt.size)okC=a.c.size===0;else if(!sReq.size)okC=a.c.size>0&&[...a.c].every(v=>sOpt.has(v));else okC=fits(a.c,sReq,sOpt);
+ const obs=okG*30+okS*25+okA*20+okC*25;
+ const alcT=tim.find(x=>x.r==='alc').d,fb=[];
+ app.forEach(x=>{const O=ORG[x.o],nm=S.spec==='unk'?'เชื้อในสไลด์':O.s;
+  if(x.col==='none'){fb.push(['bad',`${nm}: ไม่เหลือเซลล์บนสไลด์ เชื้อหลุดออกระหว่างขั้นตอน (heat fix ไม่พอ หรือซับ smear ก่อนย้อม)`]);return}
+  if(O.g==='pos'){
+   if(x.col==='purple')fb.push(['good',`${nm} เป็นแกรมบวกและติดสีม่วงถูกต้อง สารเชิงซ้อน CV–I ถูกกักไว้ในผนัง peptidoglycan ที่หนา`]);
+   else{const w=[];if(!sl.seq.includes('cv'))w.push('ไม่ได้ย้อม crystal violet');if(!sl.seq.includes('iod'))w.push('ข้ามไอโอดีน จึงไม่เกิดสารเชิงซ้อน CV–I');if(alcT>15)w.push(`ล้างสีด้วยแอลกอฮอล์นาน ${alcT.toFixed(0)} วินาที เกินช่วงที่เหมาะ`);if(S.err.overHeat)w.push('ผ่านไฟมากเกินไปจนผนังเซลล์เสียหาย');
+    fb.push(['bad',`${nm} เป็นแกรมบวก แต่บนสไลด์ของคุณเห็นเป็น${x.col==='pink'?'สีชมพู':x.col==='mixed'?'ม่วงปนชมพู':'เซลล์ไม่มีสี'} — ${w.join(' · ')||'ตรวจขั้นการล้างสีอีกครั้ง'}`])}
+  }else{
+   if(x.col==='pink')fb.push(['good',`${nm} เป็นแกรมลบและติดสีชมพูถูกต้อง แอลกอฮอล์ละลายเยื่อหุ้มชั้นนอก สีม่วงจึงหลุด แล้วติด safranin`]);
+   else if(x.col==='clear')fb.push(['bad',`${nm} เป็นแกรมลบ แต่เซลล์ไม่มีสี มองเห็นยาก — ${sl.seq.includes('saf')?'ย้อม safranin สั้นเกินไป':'ไม่ได้ย้อม safranin'}`]);
+   else{const w=[];if(!sl.seq.includes('alc'))w.push('ไม่ได้ล้างสีด้วยแอลกอฮอล์');else if(alcT<4)w.push(`ล้างสีเพียง ${alcT.toFixed(1)} วินาที สั้นเกินไป`);if(S.err.thick||S.err.noDrop)w.push('smear หนาหรือเซลล์จับเป็นก้อน แอลกอฮอล์เข้าไม่ทั่ว');
+    fb.push(['bad',`${nm} เป็นแกรมลบ แต่ยังเห็นเป็น${x.col==='purple'?'สีม่วง':'ม่วงปนชมพู'} — ${w.join(' · ')||'ล้างสีไม่ทั่วถึง'}`])}
+  }
+ });
+ const nb=[],add=b=>{if(!PROG.badges.includes(b)){PROG.badges.push(b);nb.push(b)}};
+ add('first');
+ if(alcT>=4&&alcT<=15)add('decol');
+ if(!S.err.noFlameLoop&&!S.err.hotLoop&&!S.err.dirtyLoop&&S.done.ster&&S.done.ster2)add('asep');
+ if(obs===100)add('eye');
+ if(S.spec==='unk'&&okG&&okS)add('unk');
+ if(acc>=90&&time>=90&&tech>=90&&obs>=90)add('perfect');
+ const total=Math.round((acc+time+tech+obs)/4),xp=total*2;
+ PROG.xp+=xp;
+ PROG.hist.unshift({d:new Date().toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),spec:S.spec==='unk'?'Unknown ('+ORG[S.orgs[0]].s+')':SPECS[S.spec].lab,acc,time,tech,obs,xp});
+ PROG.hist=PROG.hist.slice(0,60);saveProg();
+ const seen=[...sReq,...sOpt].filter((v,i,s)=>s.indexOf(v)===i);
+ return{acc,time,tech,obs,total,xp,tim,fb,nb,errs:E,okG,okS,okA,okC,tG:[...tG],tS:[...tS],rA:[...rA],oA:[...oA],seen};
+}
+function renderReview(){
+ const R=S.review,box=$('#review');box.hidden=false;
+ const L=a=>a.map(v=>SH[v]).join(' + ');
+ const a=readAns(),unk=S.spec==='unk'?ORG[S.orgs[0]]:null;
+ const head=unk?`เชื้อปริศนาคือ ${unk.n}`:R.fb.every(x=>x[0]==='good')?'ผลย้อมสอดคล้องกับชนิดเชื้อ':'มีจุดที่ทำให้ผลย้อมคลาดเคลื่อน ดูคำอธิบายด้านล่าง';
+ const chk=[
+  [R.okG,'Gram reaction',L([...a.g]),L(R.tG)],
+  [R.okS,'Bacterial morphology',L([...a.sh]),L(R.tS)],
+  [R.okA,'Arrangement',L([...a.ar])||'ไม่ได้เลือก',L(R.rA)+(R.oA.length?' (อาจพบ '+L(R.oA)+')':'')],
+  [R.okC,'Observed color',L([...a.c]),R.seen.length?'สไลด์ของคุณแสดงสี '+L(R.seen):'สไลด์ของคุณไม่มีสีที่ชัดเจน']
+ ];
+ const bars=[['ลำดับขั้นตอน',R.acc],['จับเวลา',R.time],['เทคนิค',R.tech],['การสังเกต',R.obs]];
+ box.innerHTML=`<div class="rvh"><p>ผลการตรวจ · ${S.mode==='exam'?'โหมดสอบ':`โหมดฝึกซ้อม · ขอคำใบ้ ${S.hints} ครั้ง`}</p><h2>${R.total} คะแนน · +${R.xp} Lab XP</h2><p>${esc(head)}</p></div>
+ <div class="bars">${bars.map(([l,v])=>`<div class="bar"><span>${l}</span><i><u style="width:${v}%"></u></i><b>${v}</b></div>`).join('')}</div>
+ <h3>ทำไมผลย้อมออกมาแบบนี้</h3><ul class="fb">${R.fb.map(([k,t])=>`<li class="${k}">${esc(t)}</li>`).join('')}</ul>
+ <h3>ตรวจคำตอบ</h3><ul class="fb">${chk.map(([ok,l,mine,ex])=>`<li class="${ok?'good':'bad'}"><b>${l}:</b> ${esc(mine)} ${ok?'— ถูกต้อง':`— ควรเป็น ${esc(ex)}`}</li>`).join('')}</ul>
+ <h3>เวลาที่ใช้กับน้ำยาแต่ละตัว</h3>
+ <table class="tt"><thead><tr><th>น้ำยา</th><th>เวลาของคุณ</th><th>ช่วงที่เหมาะ</th><th>คะแนน</th></tr></thead><tbody>${R.tim.map(x=>`<tr><td>${esc(REAG[x.r].n)}</td><td>${x.d?x.d.toFixed(x.r==='alc'?1:0)+' วิ':'ไม่ได้ใช้'}</td><td>${x.lo}–${x.hi} วิ</td><td>${x.s}/25</td></tr>`).join('')}</tbody></table>
+ <h3>ความผิดพลาดที่ระบบตรวจพบ</h3>${R.errs.length?`<ul class="fb">${R.errs.map(k=>`<li class="bad">${esc(ERRS[k].m)} <span class="mut">(−${ERRS[k].p} ${ERRS[k].c==='acc'?'ลำดับขั้นตอน':'เทคนิค'})</span></li>`).join('')}</ul>`:'<p class="mut">ไม่พบความผิดพลาด</p>'}
+ ${R.nb.length?`<h3>เหรียญใหม่</h3><div class="bgrid">${R.nb.map(id=>{const b=BADGES.find(x=>x[0]===id);return`<div class="bd">${medal(b[3])}<div><b>${b[1]}</b><span>${b[2]}</span></div></div>`}).join('')}</div>`:''}
+ <div class="row" style="margin-top:8px"><button class="btn" type="button" id="bCopy">คัดลอกรายงาน</button><a class="btn pri" href="#lab">ทำการทดลองอีกครั้ง</a><a class="btn" href="#progress">ดูความคืบหน้า</a></div>
+ <textarea class="copybox" id="copyBox" readonly hidden aria-label="ข้อความรายงาน"></textarea>`;
+}
+function reportText(){
+ const a=readAns(),R=S.review,L=s=>[...s].map(v=>SH[v]).join(' + ')||'-';
+ return['LABORATORY REPORT — Experiment 9: Gram stain','Specimen: '+(S.spec==='unk'?'Unknown specimen'+(R?' ('+ORG[S.orgs[0]].n+')':''):SPECS[S.spec].lab),'',
+  'Gram reaction: '+L(a.g),'Bacterial morphology: '+L(a.sh),'Arrangement: '+L(a.ar),'Observed color: '+L(a.c),'',
+  'Interpretation: '+($('#rInt').value||'-'),'Conclusion: '+($('#rCon').value||'-'),'Sources of experimental error: '+($('#rErr').value||'-'),'',
+  'Reagent times: '+R.tim.map(x=>`${REAG[x.r].n} ${x.d?x.d.toFixed(1)+' s':'not used'}`).join(', '),
+  `Scores: accuracy ${R.acc}, time ${R.time}, technique ${R.tech}, observation ${R.obs} (total ${R.total})`+(S.mode==='practice'?`, hints used ${S.hints}`:'')].join('\n');
+}
+$('#review').addEventListener('click',e=>{
+ const b=e.target.closest('#bCopy');if(!b||!S||!S.review)return;
+ const t=reportText(),box=$('#copyBox'),fall=()=>{box.hidden=false;box.value=t;box.focus();box.select();b.textContent='เลือกข้อความแล้ว คัดลอกเองได้'};
+ try{navigator.clipboard.writeText(t).then(()=>{b.textContent='คัดลอกแล้ว'},fall)}catch(x){fall()}
+});
+
+/* ---------- router ---------- */
+const VIEWS=['home','manual','lab','microscope','report','quiz','progress'];
+function route(){
+ let v=location.hash.slice(1)||'home';if(!VIEWS.includes(v))v='home';
+ const prev=curView;curView=v;
+ $$('main>.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ $$('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(v!=='lab')stopHold();
+ if(v==='home')renderHome();
+ if(v==='manual')renderManual();
+ if(v==='quiz'&&!$('#qList').childElementCount)renderQuiz();
+ if(v==='progress')renderProgress();
+ if(v==='lab')enterLab();
+ if(v==='microscope')enterScope();
+ if(v==='report')enterReport();
+ if(prev&&prev!==v)window.scrollTo(0,0);
+ const a=$('#nav a.on');if(a)a.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
